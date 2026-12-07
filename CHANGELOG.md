@@ -5,6 +5,7 @@
 - The plugin's settings now ask for your X app's OAuth 2.0 pair, the **X Client ID** and **X Client Secret**. The plugin sends them in the `X-Twitter-OAuth2-Client-Id` and `X-Twitter-OAuth2-Client-Secret` headers. X apps created on or after December 1, 2026 can post only with this pair.
 - The settings called X Consumer Key and X Consumer Secret are now **X API Key** and **X API Secret**, marked deprecated. Values you saved there keep working: X accepts this pair until January 31, 2027, for X accounts linked with it.
 - `/ayrshare:setup` and the README explain both pairs, and how to move from the API Key pair to the Client ID pair without your users linking X again.
+- The profiles skill and the profile-manager agent now describe linking URLs as they work today: the token is an opaque link session, not a JWT, and `POST /profiles/link-sessions` is the recommended REST endpoint (`POST /profiles/generateJWT` is deprecated but still works).
 
 **Check this if** you use X with the old pair (formerly X Consumer Key and X Consumer Secret): it stops working on January 31, 2027, and filling in the new fields alone doesn't move your X accounts off it. Follow *Move from the X API Key pair to the X Client ID pair* in the README, or run `/ayrshare:setup`. If you typed your Client ID into the old fields, read that section first, and don't rotate the Client Secret.
 

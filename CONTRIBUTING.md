@@ -10,8 +10,8 @@ local, pre-push concern, not something CI can fix after the fact.
 Never commit:
 
 - API keys, bearer tokens, or `Authorization` header values with real keys
-- Private keys (the Ayrshare account private key can mint linking URLs for every
-  profile under the account)
+- Private keys (such as the Ayrshare account private key used for legacy
+  self-signed linking tokens)
 - `.env` files (already covered by `.gitignore`)
 
 Use placeholders in committed files: `${user_config.api_key}`, `Bearer KEY`, etc.

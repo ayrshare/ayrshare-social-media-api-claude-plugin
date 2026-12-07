@@ -1,6 +1,6 @@
 # Profiles — Input Schemas & Examples
 
-These tools run against the Ayrshare MCP server at `https://api.ayrshare.com/mcp` and authenticate with the Business API key (the `Authorization: Bearer` header, from the plugin's `api_key` setting). `create_profile` and `list_profiles` are account-level and **ignore** `Profile-Key` (and take no `profileKey` argument). `generate_jwt_social_linking_url` is profile-scoped: it mints the linking URL for the target sub-profile, supplied as the **`profileKey` argument** or the **`Profile-Key` connection header** (required; the argument wins), and needs no signing credentials (the server derives the private key and domain). No `profileKey` is ever used as the auth key. Endpoints below are the underlying Ayrshare REST routes each tool maps to.
+These tools run against the Ayrshare MCP server at `https://api.ayrshare.com/mcp` and authenticate with the Business API key (the `Authorization: Bearer` header, from the plugin's `api_key` setting). `create_profile` and `list_profiles` are account-level and **ignore** `Profile-Key` (and take no `profileKey` argument). `generate_jwt_social_linking_url` is profile-scoped: it mints the linking URL for the target sub-profile, supplied as the **`profileKey` argument** or the **`Profile-Key` connection header** (required; the argument wins), and needs no signing credentials (nothing is signed, and the server finds the account's linking domain). No `profileKey` is ever used as the auth key. Endpoints below are the underlying Ayrshare REST routes each tool maps to.
 
 ## `mcp__ayrshare__create_profile`
 
@@ -82,11 +82,13 @@ Examples:
 
 `POST /profiles/generateJWT`
 
-Mints a single sign-on **social-account linking URL** for one User Profile (sub-profile), so a client can connect their own social networks. This is the onboarding step after `create_profile`: hand the returned `url` to the client, who opens it in a browser to OAuth their accounts. The URL is valid for 5 minutes by default (or `expiresIn` on the Max Pack).
+Mints a single sign-on **social-account linking URL** for one User Profile (sub-profile), so a client can connect their own social networks. This is the onboarding step after `create_profile`: hand the returned `url` to the client, who opens it in a browser to OAuth their accounts. The URL works for the lifetime set on your linking domain (5 minutes unless your domain was set up with a different lifetime), or for `expiresIn` minutes on the Max Pack.
+
+**Despite its name, it makes no JWT.** It creates a link session, the same as the REST endpoint `POST /profiles/link-sessions`, which is now the recommended way to create a linking URL. `POST /profiles/generateJWT` is deprecated but fully supported, with no removal date.
 
 **Target profile = the `profileKey` argument or `Profile-Key` header (required).** Supply the target sub-profile's key (the value `create_profile` returned) as the `profileKey` argument or the connection's `Profile-Key` header; the argument wins when both are present. That is what the tool mints the link for. If neither is set, the tool returns a 400 asking for it.
 
-**No signing credentials.** Unlike the lower-level JWT flow, you do **not** supply a private key or domain. The MCP server derives the account's signing key and onboarding domain **server-side** from your authenticated account, so there are no `X-Ayrshare-*` headers for this tool. It does require the account to have a **provisioned social-linking domain (Business/Enterprise plans)**; otherwise the call returns a clear "No social-linking domain is provisioned for this account" error. If you link X with your own developer app, the connection's X headers apply: `X-Twitter-OAuth2-Client-Id` / `X-Twitter-OAuth2-Client-Secret` (the plugin's X Client ID and X Client Secret settings), or, for an app created before December 1, 2026, the deprecated `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret`. When both pairs are set, the link uses the OAuth 2.0 pair, so X accounts linked through it are on OAuth 2.0.
+**No signing credentials.** You do **not** supply a private key or domain. Nothing is signed, and the server finds your account's linking domain itself, so there are no `X-Ayrshare-*` headers for this tool. It does require the account to have a **provisioned social-linking domain (Business/Enterprise plans)**; otherwise the call fails with error `189` ("Missing or incorrect domain"). A `Profile-Key` for the primary profile or a team member gets error `552`: linking URLs are for User Profiles only. If you link X with your own developer app, the connection's X headers apply: `X-Twitter-OAuth2-Client-Id` / `X-Twitter-OAuth2-Client-Secret` (the plugin's X Client ID and X Client Secret settings), or, for an app created before December 1, 2026, the deprecated `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret`. When both pairs are set, the link uses the OAuth 2.0 pair, so X accounts linked through it are on OAuth 2.0.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -94,8 +96,9 @@ Mints a single sign-on **social-account linking URL** for one User Profile (sub-
 | `logout` | boolean | no | Auto-log-out the current profile session when the URL is opened. Not recommended in production. |
 | `redirect` | string (URL) | no | Where to send the user after they click "Done" / the logo. |
 | `allowedSocial` | array of strings | no | Restrict which networks appear on the linking page (overrides the account's Social Networks config). Values: bluesky, facebook, gmb, instagram, linkedin, pinterest, reddit, snapchat, telegram, threads, tiktok, twitter, youtube. |
-| `verify` | boolean | no | Verify the generated token is valid before returning. Non-production only. |
-| `expiresIn` | number | no | Token longevity in **minutes** (1-2880; default 5). **Requires the Max Pack.** |
+| `instagramLinkMethod` | string | no | `instagram` (Instagram Login) or `facebook` (link through a Facebook Page). Overrides the account's default for this link. Only for allowlisted accounts; ignored otherwise. |
+| `verify` | boolean | no | Deprecated and ignored: there is no signed token to check. Omit it. |
+| `expiresIn` | number | no | Link lifetime in **minutes** (1-2880). Omit it to use your linking domain's lifetime (5 minutes unless your domain was set up with a different lifetime). **Requires the Max Pack.** |
 | `email` | object | no | Send a Connect Accounts email with the link directly to the user. **Requires the Max Pack.** Fields: `to` (required), `bcc`, `termsUrl`, `privacyUrl`, `company`, `contactEmail`. |
 
 Apart from the target profile (the `profileKey` argument or `Profile-Key` header, required), all fields are optional; with only the target profile set, the tool mints a default linking URL for it.
@@ -117,4 +120,8 @@ Example call (restricted networks, 1-hour link, custom redirect):
 }
 ```
 
-The response contains the hosted linking `url` (a `https://profile.ayrshare.com?jwt=…&domain=…` page) and the signed `token` (roughly `{ status, title?, token, url, emailSent?, expiresIn }`). Hand the `url` to the client; the OAuth completes in their browser. No private key is ever sent or echoed back.
+The response is roughly `{ status, title?, token, url, emailSent?, emailError?, expiresIn }`. `expiresIn` repeats the value you sent, or `"5m"`, so it may not show the real lifetime when your domain uses another one. `url` is the hosted linking page (`https://profile.ayrshare.com?session=…&domain=…`). `token` is an opaque link-session token that starts with `ayr_ls_`. It is not a JWT, so don't try to decode it. Hand the `url` to the client; the OAuth completes in their browser. No private key is ever sent or echoed back.
+
+**Treat the URL like a password.** It works as many times as needed until it expires or is revoked, so give each URL to one client only, and create a new one for each person.
+
+**Checking or revoking a link needs the REST API.** This tool's response has no `sessionId`, and no MCP tool reads or revokes a link. To see whether a client used a link, or to cancel it before it expires, create it with `POST /profiles/link-sessions` instead, then call `GET` or `DELETE /profiles/link-sessions/{sessionId}`.
