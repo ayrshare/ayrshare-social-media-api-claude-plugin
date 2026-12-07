@@ -53,7 +53,7 @@ Lists the User Profiles under the caller's Primary Profile (which is not itself 
 | `refId` | string | no | Return only the profile with this refId. |
 | `hasActiveSocialAccounts` | boolean | no | `true` = only profiles with at least one connected social account; `false` = only profiles with none. |
 | `includesActiveSocialAccounts` | array of strings | no | Filter to profiles whose active social accounts contain ALL of the listed platforms. |
-| `isByokLinked` | boolean | no | Filter by BYOK migration status. `true` = completed; `false` = eligible but not migrated. Omit for all. (Currently applies to X/Twitter BYOK.) |
+| `isByokLinked` | boolean | no | Filter by BYOK migration status. `true` = completed; `false` = eligible but not migrated. Omit for all. (Currently applies to X/Twitter BYOK: whether X is linked with your own X app, not which X pair it uses.) |
 | `actionLog` | boolean \| number | no | Return the create/delete action log and active-user billing count. `true` = 60 days (default), or a number of days (1-365). |
 | `limit` | number | no | Max profiles to return. Default and maximum is 5000. |
 | `cursor` | string | no | Pagination cursor. When `hasMore` is true, pass the returned `nextCursor` here for the next page. |
@@ -86,7 +86,7 @@ Mints a single sign-on **social-account linking URL** for one User Profile (sub-
 
 **Target profile = the `profileKey` argument or `Profile-Key` header (required).** Supply the target sub-profile's key (the value `create_profile` returned) as the `profileKey` argument or the connection's `Profile-Key` header; the argument wins when both are present. That is what the tool mints the link for. If neither is set, the tool returns a 400 asking for it.
 
-**No signing credentials.** Unlike the lower-level JWT flow, you do **not** supply a private key or domain. The MCP server derives the account's signing key and onboarding domain **server-side** from your authenticated account, so there are no `X-Ayrshare-*` headers for this tool. It does require the account to have a **provisioned social-linking domain (Business/Enterprise plans)**; otherwise the call returns a clear "No social-linking domain is provisioned for this account" error. Optional BYOK X headers (`X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret`) still apply if you link X with your own developer app.
+**No signing credentials.** Unlike the lower-level JWT flow, you do **not** supply a private key or domain. The MCP server derives the account's signing key and onboarding domain **server-side** from your authenticated account, so there are no `X-Ayrshare-*` headers for this tool. It does require the account to have a **provisioned social-linking domain (Business/Enterprise plans)**; otherwise the call returns a clear "No social-linking domain is provisioned for this account" error. If you link X with your own developer app, the connection's X headers apply: `X-Twitter-OAuth2-Client-Id` / `X-Twitter-OAuth2-Client-Secret` (the plugin's X Client ID and X Client Secret settings), or, for an app created before December 1, 2026, the deprecated `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret`. When both pairs are set, the link uses the OAuth 2.0 pair, so X accounts linked through it are on OAuth 2.0.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|

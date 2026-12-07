@@ -2,7 +2,7 @@
   "name": "ayrshare",
   "displayName": "Ayrshare - Unified Social Media API for AI Agents",
   "description": "The unified social media API for AI agents. Publish, schedule, and analyze across 13+ networks from Claude Code, with post history for brand voice and content validation against each platform's rules before every post.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "author": {
     "name": "Ayrshare",
@@ -45,17 +45,31 @@
       "default": "",
       "sensitive": true
     },
+    "x_client_id": {
+      "type": "string",
+      "title": "X Client ID (optional)",
+      "description": "Your X app's OAuth 2.0 Client ID, from the X Developer Console: Apps, your app, Keys & Tokens, then OAuth 2.0 keys. Needed for X/Twitter calls (posting, analytics, messages), unless you still use the deprecated X API Key pair. Set it with the X Client Secret, or leave both empty. If only one is saved, every Ayrshare call fails until you add the other. Setup guide: docs.ayrshare.com/x-api-setup. Once saved, a blank field keeps the old value.",
+      "default": "",
+      "sensitive": true
+    },
+    "x_client_secret": {
+      "type": "string",
+      "title": "X Client Secret (optional)",
+      "description": "Your X app's OAuth 2.0 Client Secret. X shows it in full only once, when you set up the app's user authentication. If you lost it, don't rotate it in X while X accounts are linked with this Client ID, or each one must link X again; see docs.ayrshare.com/x-api-setup. Set it with the X Client ID, or leave both empty. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
+      "default": "",
+      "sensitive": true
+    },
     "x_api_key": {
       "type": "string",
-      "title": "X Consumer Key (optional)",
-      "description": "Your X app's Consumer Key (also called API Key), from the X Developer Console under OAuth 1.0 Keys. Needed for any X/Twitter call (posting, analytics, messages). Set it together with the X Consumer Secret, or leave both empty. Once saved, a blank field keeps the old value.",
+      "title": "X API Key (deprecated, optional)",
+      "description": "Only for an X app created before December 1, 2026. Stops working on January 31, 2027; new setups use the X Client ID instead. The X Developer Console calls it the Consumer Key, under Keys & Tokens, OAuth 1.0 Keys. Set it with the X API Secret, or leave both empty. Adding the X Client ID pair doesn't move your X accounts off this pair; to move, run /ayrshare:setup. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
       "default": "",
       "sensitive": true
     },
     "x_api_secret": {
       "type": "string",
-      "title": "X Consumer Secret (optional)",
-      "description": "Your X app's Consumer Secret (also called API Key Secret), shown with the Consumer Key in the X Developer Console. Needed for any X/Twitter call (posting, analytics, messages). Set it together with the X Consumer Key, or leave both empty. Once saved, a blank field keeps the old value.",
+      "title": "X API Secret (deprecated, optional)",
+      "description": "Only for an X app created before December 1, 2026. Stops working on January 31, 2027; new setups use the X Client Secret instead. The X Developer Console calls it the Consumer Key Secret, under Keys & Tokens, OAuth 1.0 Keys. Set it with the X API Key, or leave both empty. Adding the X Client ID pair doesn't move your X accounts off this pair; to move, run /ayrshare:setup. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
       "default": "",
       "sensitive": true
     }

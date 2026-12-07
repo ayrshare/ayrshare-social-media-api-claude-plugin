@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- The plugin's settings now ask for your X app's OAuth 2.0 pair, the **X Client ID** and **X Client Secret**. The plugin sends them in the `X-Twitter-OAuth2-Client-Id` and `X-Twitter-OAuth2-Client-Secret` headers. X apps created on or after December 1, 2026 can post only with this pair.
+- The settings called X Consumer Key and X Consumer Secret are now **X API Key** and **X API Secret**, marked deprecated. Values you saved there keep working: X accepts this pair until January 31, 2027, for X accounts linked with it.
+- `/ayrshare:setup` and the README explain both pairs, and how to move from the API Key pair to the Client ID pair without your users linking X again.
+
+**Check this if** you use X with the old pair (formerly X Consumer Key and X Consumer Secret): it stops working on January 31, 2027, and filling in the new fields alone doesn't move your X accounts off it. Follow *Move from the X API Key pair to the X Client ID pair* in the README, or run `/ayrshare:setup`. If you typed your Client ID into the old fields, read that section first, and don't rotate the Client Secret.
+
+To update, run `claude plugin marketplace update ayrshare`, then `claude plugin update ayrshare@ayrshare`, and restart Claude Code.
+
 ## 0.3.0
 
 - You now enter your Ayrshare API key in the plugin's own settings dialog, where Claude Code masks it and keeps it in your system's secure credential store. The optional Profile-Key and X Consumer Key and Secret are settings in the same dialog.
