@@ -84,7 +84,7 @@ The keys are `api_key`, `profile_key`, `x_client_id`, `x_client_secret`, and the
 The plugin's bundled `.mcp.json` sends these optional headers from settings that default to
 empty, so you turn each feature on by filling in the setting with
 `/plugin configure ayrshare@ayrshare`, then running `/reload-plugins`. Leave a setting empty and its header is sent empty,
-which the server treats as "not provided" (no effect, no error), so there is no manual
+which the server treats as "not provided" (no effect; the one exception is half of an X pair, which fails every call with `419`), so there is no manual
 `.mcp.json` editing and nothing to undo on `claude plugin update`.
 
 | Setting | Description |
