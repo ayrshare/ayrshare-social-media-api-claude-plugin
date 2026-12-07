@@ -62,14 +62,14 @@
     "x_api_key": {
       "type": "string",
       "title": "X API Key (deprecated, optional)",
-      "description": "Only for an X app created before December 1, 2026. Stops working on January 31, 2027; new setups use the X Client ID instead. The X Developer Console calls it the Consumer Key, under Keys & Tokens, OAuth 1.0 Keys. Set it with the X API Secret, or leave both empty. Adding the X Client ID pair doesn't move your X accounts off this pair; to move, run /ayrshare:setup. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
+      "description": "Only for an X app created before December 1, 2026. The API Key pair stops working on January 31, 2027 (if you typed your Client ID here, see /ayrshare:setup); new setups use the X Client ID instead. The X Developer Console calls it the Consumer Key, under Keys & Tokens, OAuth 1.0 Keys. Set it with the X API Secret, or leave both empty. Adding the X Client ID pair doesn't move your X accounts off this pair; to move, run /ayrshare:setup. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
       "default": "",
       "sensitive": true
     },
     "x_api_secret": {
       "type": "string",
       "title": "X API Secret (deprecated, optional)",
-      "description": "Only for an X app created before December 1, 2026. Stops working on January 31, 2027; new setups use the X Client Secret instead. The X Developer Console calls it the Consumer Key Secret, under Keys & Tokens, OAuth 1.0 Keys. Set it with the X API Key, or leave both empty. Adding the X Client ID pair doesn't move your X accounts off this pair; to move, run /ayrshare:setup. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
+      "description": "Only for an X app created before December 1, 2026. The API Key pair stops working on January 31, 2027 (if you typed your Client Secret here, see /ayrshare:setup); new setups use the X Client Secret instead. The X Developer Console calls it the Consumer Key Secret, under Keys & Tokens, OAuth 1.0 Keys. Set it with the X API Key, or leave both empty. Adding the X Client ID pair doesn't move your X accounts off this pair; to move, run /ayrshare:setup. If only one is saved, every Ayrshare call fails until you add the other. Once saved, a blank field keeps the old value.",
       "default": "",
       "sensitive": true
     }
