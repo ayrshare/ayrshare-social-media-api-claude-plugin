@@ -90,7 +90,7 @@ After installing, configure your API key inside Claude Code:
 /plugin configure ayrshare@ayrshare
 ```
 
-The dialog asks for your **Ayrshare API key** (required) and three optional settings: a **Profile-Key** and your **X Consumer Key** and **X Consumer Secret** (see [Optional Configuration](#optional-configuration)). Each value is masked as you type it and kept in your system's secure credential store, not in a settings file or the chat. `claude plugin install` run from a shell does not show this dialog, so open it from a session afterwards. `/ayrshare:setup` explains each field. After saving, and after any later change to these settings, run `/reload-plugins` (or restart Claude Code) so the server reconnects with the new values.
+The dialog asks for your **Ayrshare API key** (required) and optional settings: a **Profile-Key**, your **X Client ID** and **X Client Secret**, and the deprecated **X API Key** and **X API Secret** (see [Optional Configuration](#optional-configuration)). Each value is masked as you type it and kept in your system's secure credential store, not in a settings file or the chat. `claude plugin install` run from a shell does not show this dialog, so open it from a session afterwards. `/ayrshare:setup` explains each field. After saving, and after any later change to these settings, run `/reload-plugins` (or restart Claude Code) so the server reconnects with the new values.
 
 The command needs the plugin's full id. It is `ayrshare@ayrshare` when you installed from this repository's marketplace, as above, and `ayrshare@synced` when you added Ayrshare from Claude's plugin directory on claude.ai (which needs Claude Code 2.1.273 or later). `claude plugin list` shows which one you have.
 
@@ -182,19 +182,19 @@ claude plugin configure ayrshare@ayrshare --values-stdin < values.json
 
 `values.json` holds a JSON object such as `{"api_key": "<your Ayrshare API key>"}`. Have your CI system write it from its secret store as a file only the job can read, and delete it once the command has run. Saved values stay in that Claude Code configuration between runs, and sending an empty value does not clear one. On a shared or reused runner, export `CLAUDE_CONFIG_DIR` as a fresh folder before the commands above, so a Profile-Key saved by an earlier job is never reused; the job then needs its own Claude Code sign-in. When the job ends, run `claude plugin uninstall ayrshare@ayrshare`, which removes the saved values, then delete the folder.
 
-The keys are `api_key`, `profile_key`, `x_api_key` and `x_api_secret`; keys you leave out keep their saved values. Older Claude Code versions only take each setting as `--config KEY=VALUE` on `claude plugin install`. A value on the command line can show up in shell history and in the process list, so use `--config` only on a machine nobody else uses.
+The keys are `api_key`, `profile_key`, `x_client_id`, `x_client_secret`, and the deprecated `x_api_key` and `x_api_secret`; keys you leave out keep their saved values. Older Claude Code versions only take each setting as `--config KEY=VALUE` on `claude plugin install`. A value on the command line can show up in shell history and in the process list, so use `--config` only on a machine nobody else uses.
 
 ---
 
 ## Credentials by surface
 
-The plugin has one API key setting (`api_key`, required) and three optional ones (`profile_key`, `x_api_key`, `x_api_secret`). Where you can enter them depends on the surface, and the fully supported surface today is **Claude Code**:
+The plugin has one API key setting (`api_key`, required) and five optional ones (`profile_key`, `x_client_id`, `x_client_secret`, and the deprecated `x_api_key` and `x_api_secret`). Where you can enter them depends on the surface, and the fully supported surface today is **Claude Code**:
 
 | Surface | How credentials are supplied | Profile-Key | X BYOK |
 |---|---|---|---|
-| **Claude Code** (CLI / IDE / desktop "Code" tab) | The plugin's settings dialog: `/plugin configure ayrshare@ayrshare` | `profile_key` setting, or per-call `profileKey` argument | `x_api_key` + `x_api_secret` settings |
+| **Claude Code** (CLI / IDE / desktop "Code" tab) | The plugin's settings dialog: `/plugin configure ayrshare@ayrshare` | `profile_key` setting, or per-call `profileKey` argument | `x_client_id` + `x_client_secret` settings (or the deprecated `x_api_key` + `x_api_secret`) |
 | **Cowork / claude.ai desktop app** | **Not supported yet.** The skills install, but Cowork does not prompt for plugin settings, so the plugin's MCP server does not load there. Needs OAuth (see [Roadmap](#roadmap)). | not available yet | not available yet |
-| **CI / headless** | `claude plugin configure --values-stdin` (2.1.285+), or `--config` on `claude plugin install` | `profile_key` | `x_api_key` + `x_api_secret` |
+| **CI / headless** | `claude plugin configure --values-stdin` (2.1.285+), or `--config` on `claude plugin install` | `profile_key` | `x_client_id` + `x_client_secret` (or the deprecated `x_api_key` + `x_api_secret`) |
 
 ## Cowork and the desktop app (not supported yet)
 
@@ -252,16 +252,41 @@ The optional `Profile-Key` and X BYOK headers come from settings that default to
 
 Fill in the **Profile-Key** setting to default the whole connection to one client; the bundled `Profile-Key: ${user_config.profile_key}` header carries it. With it empty, calls act on the account's primary profile.
 
-To go back to the primary profile, remove the plugin and add it again. Clearing the field doesn't work: a blank field in the settings dialog keeps the saved value, and so does an empty value sent with `--values-stdin`. Claude Code deletes saved values only when it removes the plugin's last installed scope, so uninstall it at every scope `claude plugin list` shows, for example `claude plugin uninstall ayrshare@ayrshare --scope project` (the default is `--scope user`). Then install it again at the same scopes and re-enter your API key, plus your X Consumer Key and Secret if you use X. Uninstalling and reinstalling at `--scope project` edits the project's committed `.claude/settings.json`; reinstall before you commit, so teammates keep the plugin. For a plugin added from Claude's plugin directory, remove it on claude.ai, add it again, and re-enter your settings. To act as a client for a single call instead, pass `profileKey` as a tool argument on a profile-scoped call (it takes precedence over the header, no restart needed). The `generate_jwt_social_linking_url` tool uses the same target-profile value (required for that tool, via either input). You do not pass a private key or domain (the server derives them from your authenticated account), but the account must still have a **provisioned social-linking domain (Business/Enterprise)**; without one the call returns a "No social-linking domain is provisioned for this account" error.
+To go back to the primary profile, remove the plugin and add it again. Clearing the field doesn't work: a blank field in the settings dialog keeps the saved value, and so does an empty value sent with `--values-stdin`. Claude Code deletes saved values only when it removes the plugin's last installed scope, so uninstall it at every scope `claude plugin list` shows, for example `claude plugin uninstall ayrshare@ayrshare --scope project` (the default is `--scope user`). Then install it again at the same scopes and re-enter your API key, plus your X keys if you use X. Uninstalling and reinstalling at `--scope project` edits the project's committed `.claude/settings.json`; reinstall before you commit, so teammates keep the plugin. For a plugin added from Claude's plugin directory, remove it on claude.ai, add it again, and re-enter your settings. To act as a client for a single call instead, pass `profileKey` as a tool argument on a profile-scoped call (it takes precedence over the header, no restart needed). The `generate_jwt_social_linking_url` tool uses the same target-profile value (required for that tool, via either input). You do not pass a private key or domain, but the account must still have a **provisioned social-linking domain (Business/Enterprise)**; without one the call returns error `189` ("Missing or incorrect domain").
 
 ### Bring-your-own X/Twitter app (BYOK)
 
-Any X/Twitter call (posting, analytics, messages) requires your own X Developer App (the [X BYO-key mandate](https://www.ayrshare.com/docs/apis/overview#x/twitter-byo-credentials), effective March 31, 2026). After linking X with your app's credentials, fill in **both** settings with `/plugin configure ayrshare@ayrshare` (values are never logged):
+Any X/Twitter call (posting, analytics, messages) requires your own X Developer App (the [X BYO-key mandate](https://www.ayrshare.com/docs/apis/overview#x/twitter-byo-credentials), effective March 31, 2026). To create and set up the app, follow [Ayrshare's X app setup guide](https://docs.ayrshare.com/x-api-setup). Then fill in your app's OAuth 2.0 pair with `/plugin configure ayrshare@ayrshare`:
 
-- **X Consumer Key** (`x_api_key`): your X app's Consumer Key (also called API Key), from the X Developer Console under OAuth 1.0 Keys; sent as the `X-Twitter-OAuth1-Api-Key` header.
-- **X Consumer Secret** (`x_api_secret`): your X app's Consumer Secret (also called API Key Secret); sent as the `X-Twitter-OAuth1-Api-Secret` header.
+- **X Client ID** (`x_client_id`): from the X Developer Console under **Apps**, your app, **Keys & Tokens**, then **OAuth 2.0 keys**; sent as the `X-Twitter-OAuth2-Client-Id` header.
+- **X Client Secret** (`x_client_secret`): X shows it in full only once, when you set up the app's user authentication; sent as the `X-Twitter-OAuth2-Client-Secret` header.
 
-These are the only X BYO headers Ayrshare uses: one key pair per Ayrshare account, sent on every X-targeting request (the same pair for all sub-profiles). Ayrshare does **not** use OAuth 2.0 client credentials here. Set both or neither: with neither set, an X/Twitter request returns error `419` (`x_credentials_required`); with only one set, it returns error `400`.
+X apps created on or after December 1, 2026 can post only with this pair, and X turns OAuth 1.0a off for every app on March 31, 2027. Until then, an app created before December 1, 2026 can keep using its API Key pair, for the X accounts linked with it, in two deprecated settings. After that date, X accounts still on the API Key pair must link X again, so move before then (see below):
+
+- **X API Key** (`x_api_key`), called Consumer Key in the X Developer Console (Keys & Tokens, OAuth 1.0 Keys); sent as the `X-Twitter-OAuth1-Api-Key` header.
+- **X API Secret** (`x_api_secret`), called Consumer Key Secret; sent as the `X-Twitter-OAuth1-Api-Secret` header.
+
+How the two pairs work:
+
+- The same X keys are sent on every X request, for all sub-profiles.
+- Fill in both values of a pair. With no X values, an X/Twitter request returns error `419` (`x_credentials_required`). With only one value of a pair, every Ayrshare call, on any network, returns error `419` naming the missing value, even when the other pair is complete. So filling in only the X Client ID, for example, stops all calls until you fill in the X Client Secret.
+- If both pairs are filled in, an X account linked with the X Client ID uses that pair. An account still on the X API Key pair keeps using that pair and does not move.
+- A linking URL from `generate_jwt_social_linking_url` uses the X Client ID pair when it is set.
+
+#### Move from the X API Key pair to the X Client ID pair
+
+Filling in the two new fields is not enough: while your X API Key pair is still saved, your X accounts stay on it. When the plugin sends only the X Client ID pair of the same X app, Ayrshare moves the X accounts linked with that app, starting with the next X call, and your users don't link X again. A Client ID from a different X app gets error `419` (or a `556` that keeps coming back) and moves no accounts; X calls fail until you follow the `419` step below.
+
+Removing the plugin deletes every saved value, and the settings dialog never shows them. Before you start, have your Ayrshare API key, any Profile-Key, and your X API Key and X API Secret ready.
+
+1. Get your app's Client ID and Client Secret. If your app has no Client ID yet, set up its user authentication with OAuth 2.0, as the [setup guide](https://docs.ayrshare.com/x-api-setup) shows. If you never saved the Client Secret, or lost it, you can rotate it in the X Developer Console (**Keys & Tokens**, **Rotate** next to **Client Secret**), but only if no X account is linked with the Client ID yet. Rotating ends those links, and each of those accounts would have to link X again. They are, for example, if you typed the Client ID into the old X Consumer Key field in version 0.3.0, made a linking URL while the X Client ID was saved, or ever sent this Client ID to Ayrshare another way (the dashboard, the REST API or your own linking URLs). If you're not sure, don't rotate. For the same reason, never rotate it after you move.
+2. Remove the plugin and add it again, as described for the Profile-Key above. A saved value can't be cleared any other way. Then open `/plugin configure ayrshare@ayrshare`, enter your Ayrshare API key, any Profile-Key, and only the X Client ID and X Client Secret, and run `/reload-plugins`.
+3. Make one read-only X call for a profile with X linked, for example ask for its X analytics. If it works, that account has moved. Ayrshare then moves your other X accounts linked with the same app in the background, without a call of their own. If one of them later gets error `419`, follow the steps below for it.
+   - **Error `556`:** X is briefly unavailable. Wait a few minutes and try again. If it keeps coming back, the Client Secret may be wrong, so treat it like a `419`.
+   - **Error `419`:** the account didn't move. X refused the new pair, or the account can't move yet. Enter your X API Key and X API Secret again so X keeps working (accounts that already moved keep using the X Client ID pair), run `/reload-plugins`, make one X call with them, and check that both pairs come from the same X app. Then repeat steps 2 and 3. Before you retry the same Client ID and Client Secret, wait about 15 minutes. Different values are checked right away.
+   - **Still `419` after a call with the API Key pair works:** that X account can't move. Link X again for it with the X Client ID pair (for a client profile, through `generate_jwt_social_linking_url`).
+
+If you typed your Client ID and Client Secret into the fields that version 0.3.0 called X Consumer Key and X Consumer Secret, X keeps working. Enter the same two values in the new X Client ID and X Client Secret fields too. You can leave the old fields as they are. If you no longer have the Client Secret, leave everything as it is: X keeps working, and rotating the secret would end your X links. Not sure which pair you typed? Follow the move steps above, but don't rotate the Client Secret.
 
 ---
 

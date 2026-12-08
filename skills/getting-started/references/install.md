@@ -36,7 +36,7 @@ After installing, open the plugin's settings dialog inside Claude Code:
 
 If the plugin was added from Claude's plugin directory on claude.ai, Claude Code knows it as `ayrshare@synced`, so the command is `/plugin configure ayrshare@synced`; `claude plugin list` shows the id. Plugins from claude.ai appear in Claude Code 2.1.273 or later; on an older version, update Claude Code or install from this repository's marketplace. With any other id, or if the command doesn't open the dialog, the same dialog is under `/plugin`, on the **Installed** tab: select **ayrshare**, then **Configure options**. In the VS Code extension, type `/plugins` and click the gear icon on the **ayrshare** row. `claude plugin install` run from a shell does not show the dialog.
 
-The dialog asks for the **Ayrshare API key** (required) and three optional settings (see *Optional configuration* below). Claude Code masks each value as it is typed and stores it in the system's secure credential store, not in a settings file. The plugin's bundled `.mcp.json` reads the values from there, so there is nothing else to set. `/ayrshare:setup` explains each field; it never asks for a key in the chat.
+The dialog asks for the **Ayrshare API key** (required) and five optional settings (see *Optional configuration* below). Claude Code masks each value as it is typed and stores it in the system's secure credential store, not in a settings file. The plugin's bundled `.mcp.json` reads the values from there, so there is nothing else to set. `/ayrshare:setup` explains each field; it never asks for a key in the chat.
 
 After saving, run `/reload-plugins` (or restart Claude Code) so the server connects with the new values. Then run `mcp__ayrshare__get_post_history` (a plan-agnostic read; `list_profiles` needs a Business plan) to confirm.
 
@@ -77,20 +77,23 @@ claude plugin configure ayrshare@ayrshare --values-stdin < values.json
 
 `values.json` holds a JSON object such as `{"api_key": "<your Ayrshare API key>"}`. Have your CI system write it from its secret store as a file only the job can read, and delete it once the command has run. Saved values stay in that Claude Code configuration between runs, and sending an empty value does not clear one. On a shared or reused runner, export `CLAUDE_CONFIG_DIR` as a fresh folder before the commands above, so a Profile-Key saved by an earlier job is never reused; the job then needs its own Claude Code sign-in. When the job ends, run `claude plugin uninstall ayrshare@ayrshare`, which removes the saved values, then delete the folder.
 
-The keys are `api_key`, `profile_key`, `x_api_key` and `x_api_secret`; keys you leave out keep their saved values. Older Claude Code versions only take each setting as `--config KEY=VALUE` on `claude plugin install`. A value on the command line can show up in shell history and in the process list, so use `--config` only on a machine nobody else uses.
+The keys are `api_key`, `profile_key`, `x_client_id`, `x_client_secret`, and the deprecated `x_api_key` and `x_api_secret`; keys you leave out keep their saved values. Older Claude Code versions only take each setting as `--config KEY=VALUE` on `claude plugin install`. A value on the command line can show up in shell history and in the process list, so use `--config` only on a machine nobody else uses.
 
 ## Optional configuration
 
 The plugin's bundled `.mcp.json` sends these optional headers from settings that default to
 empty, so you turn each feature on by filling in the setting with
 `/plugin configure ayrshare@ayrshare`, then running `/reload-plugins`. Leave a setting empty and its header is sent empty,
-which the server treats as "not provided" (no effect, no error), so there is no manual
+which the server treats as "not provided" (no effect; the one exception is half of an X pair, which fails every call with `419`), so there is no manual
 `.mcp.json` editing and nothing to undo on `claude plugin update`.
 
 | Setting | Description |
 |---|---|
 | **Profile-Key** (`profile_key`) | Sets the `Profile-Key` header so the whole connection defaults to a specific client profile. For one-off or runtime profile selection, pass `profileKey` as a tool argument on a profile-scoped call instead; it takes precedence over the header and needs no restart. To go back to the primary profile, uninstall the plugin at every scope `claude plugin list` shows (saved values are deleted only when the last scope goes; the default is `--scope user`), reinstall it at the same scopes, and re-enter the API key and any X credentials. A `--scope project` uninstall edits the committed `.claude/settings.json`, so reinstall before committing. A blank field in the dialog, or an empty value sent with `--values-stdin`, keeps the saved value. See the auth model in SKILL.md. |
-| **X Consumer Key** (`x_api_key`) + **X Consumer Secret** (`x_api_secret`) | Your X app's OAuth 1.0a key pair, listed in the X Developer Console under OAuth 1.0 Keys (older X pages call them API Key and API Key Secret), required for any X/Twitter call (posting, analytics, messages) under the BYO-key mandate (effective March 31, 2026). These map to the `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret` headers, the only X BYO headers Ayrshare uses (one key pair per account, on every X-targeting request; no OAuth 2.0 client credentials or per-user access tokens). Values are never logged. Set **both** or neither: neither set → error `419` (`x_credentials_required`); only one set → error `400`. |
+| **X Client ID** (`x_client_id`) + **X Client Secret** (`x_client_secret`) | Your X app's OAuth 2.0 pair, required for X/Twitter calls (posting, analytics, messages), unless you still use the deprecated API Key pair, under the BYO-key mandate (effective March 31, 2026). The Client ID is in the X Developer Console under Apps, your app, Keys & Tokens, OAuth 2.0 keys; X shows the full Client Secret only once, when the app's user authentication is set up. These map to the `X-Twitter-OAuth2-Client-Id` / `X-Twitter-OAuth2-Client-Secret` headers, on every X-targeting request, for all sub-profiles. |
+| **X API Key** (`x_api_key`) + **X API Secret** (`x_api_secret`), deprecated | The older OAuth 1.0a pair (Consumer Key and Consumer Key Secret in the X Developer Console, under Keys & Tokens, OAuth 1.0 Keys), sent as the `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret` headers. Only for an X app created before December 1, 2026, for X accounts linked with this pair, until March 31, 2027, when X turns it off. To move to the Client ID pair without your users linking X again, see `/ayrshare:setup` or the README. |
+
+To use X, fill in both values of at least one X pair: no X values → error `419` (`x_credentials_required`) on any X call; only one value of a pair → error `419` naming the missing value on every Ayrshare call, on any network, even when the other pair is complete. With both pairs filled in, an X account linked with the Client ID uses that pair, and an account still on the API Key pair keeps it and does not move. A linking URL uses the Client ID pair when it is set.
 
 ## Notes
 

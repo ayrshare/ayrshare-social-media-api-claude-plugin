@@ -6,6 +6,8 @@
 			"headers": {
 				"Authorization": "Bearer ${user_config.api_key}",
 				"Profile-Key": "${user_config.profile_key}",
+				"X-Twitter-OAuth2-Client-Id": "${user_config.x_client_id}",
+				"X-Twitter-OAuth2-Client-Secret": "${user_config.x_client_secret}",
 				"X-Twitter-OAuth1-Api-Key": "${user_config.x_api_key}",
 				"X-Twitter-OAuth1-Api-Secret": "${user_config.x_api_secret}"
 			}
