@@ -261,7 +261,7 @@ Any X/Twitter call (posting, analytics, messages) requires your own X Developer 
 - **X Client ID** (`x_client_id`): from the X Developer Console under **Apps**, your app, **Keys & Tokens**, then **OAuth 2.0 keys**; sent as the `X-Twitter-OAuth2-Client-Id` header.
 - **X Client Secret** (`x_client_secret`): X shows it in full only once, when you set up the app's user authentication; sent as the `X-Twitter-OAuth2-Client-Secret` header.
 
-X apps created on or after December 1, 2026 can post only with this pair, and X turns OAuth 1.0a off for every app on January 31, 2027. Until then, an app created before December 1, 2026 can keep using its API Key pair, for the X accounts linked with it, in two deprecated settings. After that date, X accounts still on the API Key pair must link X again, so move before then (see below):
+X apps created on or after December 1, 2026 can post only with this pair, and X turns OAuth 1.0a off for every app on March 31, 2027. Until then, an app created before December 1, 2026 can keep using its API Key pair, for the X accounts linked with it, in two deprecated settings. After that date, X accounts still on the API Key pair must link X again, so move before then (see below):
 
 - **X API Key** (`x_api_key`), called Consumer Key in the X Developer Console (Keys & Tokens, OAuth 1.0 Keys); sent as the `X-Twitter-OAuth1-Api-Key` header.
 - **X API Secret** (`x_api_secret`), called Consumer Key Secret; sent as the `X-Twitter-OAuth1-Api-Secret` header.
