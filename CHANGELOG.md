@@ -8,7 +8,9 @@
 - Ask "which Ayrshare account am I connected to?" to see your account and default profile.
 - `/ayrshare:setup`, the skills and the agents now cover signing in.
 
-**Check this if** you already use the plugin with an API key: your saved key and settings keep working, and there is nothing to enter again. If you sign in as well, the sign-in is used instead of the key.
+**Check this if** you use version 0.3.0 or 0.4.0 with an API key: your saved key and settings keep working, and there is nothing to enter again. If you sign in as well, the sign-in is used instead of the key.
+
+**Check this if** you are updating from version 0.2.2 or earlier, including from Claude's plugin directory: sign in once after the update, or enter your API key in the plugin's settings. Until you do, the Ayrshare tools don't load. If you use X, enter your X values too. This version needs Claude Code 2.1.119 or later.
 
 **Check this if** you use X/Twitter: signing in doesn't add your X app's keys. Keep your **X Client ID** and **X Client Secret** filled in with `/plugin configure ayrshare@ayrshare`.
 
@@ -28,7 +30,7 @@ To update, run `claude plugin marketplace update ayrshare`, then `claude plugin 
 ## 0.3.0
 
 - You now enter your Ayrshare API key in the plugin's own settings dialog, where Claude Code masks it and keeps it in your system's secure credential store. The optional Profile-Key and X Consumer Key and Secret are settings in the same dialog.
-- The plugin no longer reads `AYRSHARE_API_KEY`, `AYRSHARE_PROFILE_KEY`, `X_TWITTER_OAUTH1_API_KEY` or `X_TWITTER_OAUTH1_API_SECRET` from your environment.
+- The plugin no longer uses environment variables.
 - `/ayrshare:setup` now walks you through the settings dialog and no longer asks you to paste a key into the chat.
 - The plugin now has an icon and links to the Ayrshare privacy policy, terms, documentation and support pages.
 

@@ -14,7 +14,7 @@ Never commit:
   self-signed linking tokens)
 - `.env` files (already covered by `.gitignore`)
 
-Use placeholders in committed files: `${user_config.api_key}`, `Bearer KEY`, etc.
+Use placeholders in committed files: `${user_config.api_key}`, `YOUR_API_KEY`.
 
 ## Enable local secret scanning (one-time, per clone)
 
@@ -68,6 +68,6 @@ anytime with `python3 scripts/check-skill-descriptions.py`.
 The **Validate Skills** workflow also runs `claude plugin validate --strict .` and checks two rules in `.mcp.json`:
 
 - **No `Authorization` header.** Claude Code turns off sign-in when one is configured, even if it is empty. The saved API key goes in the `X-Ayrshare-Api-Key` header.
-- **No environment variables for credentials.** Read them from `userConfig` settings (`${user_config.api_key}`).
+- **No environment variables for credentials.** Read them from `userConfig` settings (`${user_config.api_key}`). In docs and examples write `YOUR_API_KEY`, never a shell variable: the plugin directory's scan reads those files too.
 
 Raise `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` with every release.

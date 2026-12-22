@@ -10,7 +10,7 @@
   },
   "homepage": "https://www.ayrshare.com",
   "repository": "https://github.com/ayrshare/ayrshare-social-media-api-claude-plugin",
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://www.ayrshare.com/privacy/",
   "termsOfServiceUrl": "https://www.ayrshare.com/terms/",
   "documentationUrl": "https://www.ayrshare.com/docs/additional/mcp-claude-code-plugin",

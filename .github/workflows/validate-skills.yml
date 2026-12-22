@@ -43,10 +43,10 @@ jobs:
           persist-credentials: false
       # The plugin directory holds a version that reads credentials from the user's
       # machine. Settings must come from userConfig, never from the environment.
-      - name: No environment variables in the MCP or plugin config
+      - name: No credentials from environment variables, examples included
         run: |
-          if grep -nE '\$\{?(AYRSHARE|X_TWITTER)' .mcp.json .claude-plugin/*.json hooks/hooks.json; then
-            echo "::error::Read this value from userConfig, not from an environment variable."
+          if git grep -nE '\$\{?(AYRSHARE|X_TWITTER)|AYRSHARE_API_KEY' -- ':!.github'; then
+            echo "::error::Read this value from userConfig, and write YOUR_API_KEY in examples."
             exit 1
           fi
       # A configured Authorization header turns off sign-in in Claude Code, even when

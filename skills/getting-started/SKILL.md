@@ -116,7 +116,7 @@ claude mcp add ayrshare --transport http \
 
 **CI / headless:** nobody can sign in there, so use an API key. Install the plugin, then run `claude plugin configure ayrshare@ayrshare --values-stdin < values.json` (Claude Code 2.1.285+), where the CI system writes `values.json` from its secret store, so the key never sits on a command line (details in `references/install.md`).
 
-**Upgrading:** from 0.3.0 or 0.4.0, a saved key and the other settings keep working with nothing to re-enter. Versions 0.2.2 and earlier read the `AYRSHARE_API_KEY` environment variable, and later versions do not: the user signs in, or enters the key once. The plugin needs Claude Code 2.1.119 or later.
+**Upgrading:** from 0.3.0 or 0.4.0, a saved key and the other settings keep working with nothing to re-enter. From 0.2.2 or earlier, the user signs in, or enters the key once: this version does not use environment variables. The plugin needs Claude Code 2.1.119 or later.
 
 > **Verification gotcha:** a sign-in works right away. Saved settings do not by themselves reconnect the server: have the user run `/reload-plugins` (or restart Claude Code) after saving. Then call `mcp__ayrshare__get_connection_info` to confirm the account and default profile.
 
