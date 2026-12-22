@@ -1,9 +1,10 @@
 name: Validate Skills
 
-# Enforce the SKILL.md description constraints that the claude.ai Cowork and
+# skill-descriptions: enforce the SKILL.md description constraints that the claude.ai Cowork and
 # community-marketplace plugin validators apply but `claude plugin validate` does
 # not (each frontmatter description <= 1024 chars and free of '<' or '>'). Keeps
 # a future skill edit from silently breaking the org / marketplace upload.
+# plugin-manifest: check the plugin manifest and the MCP config.
 
 on:
   push:
@@ -30,3 +31,33 @@ jobs:
           persist-credentials: false
       - name: Check SKILL.md descriptions (<= 1024 chars, no angle brackets)
         run: python3 scripts/check-skill-descriptions.py
+
+  plugin-manifest:
+    name: Plugin manifest and settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      # The plugin directory holds a version that reads credentials from the user's
+      # machine. Settings must come from userConfig, never from the environment.
+      - name: No environment variables in the MCP or plugin config
+        run: |
+          if grep -nE '\$\{?(AYRSHARE|X_TWITTER)' .mcp.json .claude-plugin/*.json hooks/hooks.json; then
+            echo "::error::Read this value from userConfig, not from an environment variable."
+            exit 1
+          fi
+      # A configured Authorization header turns off sign-in in Claude Code, even when
+      # the header is empty. The saved API key goes in X-Ayrshare-Api-Key instead.
+      - name: No Authorization header in the MCP config
+        run: |
+          if grep -niE '"authorization"' .mcp.json; then
+            echo "::error::An Authorization header here stops users from signing in."
+            exit 1
+          fi
+      - name: claude plugin validate --strict
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.352
+          claude plugin validate --strict .

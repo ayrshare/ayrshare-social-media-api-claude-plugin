@@ -25,7 +25,7 @@ Full `create_post`/`validate_post` input schema and example payloads are in `ref
 
 ## Auth note
 
-The Business API key (`Authorization: Bearer <key>`) is configured when the MCP server is installed. See `../getting-started/SKILL.md` for installation and the full auth model; don't re-derive it here. Profile scoping is the optional `profileKey` tool argument or the `Profile-Key` connection header (the argument wins when both are set). To act as a different client profile, pass its `profileKey` on the call or reconfigure the connection's `Profile-Key`; with neither, calls act under the account's primary/Business profile.
+These tools use the user's Ayrshare sign-in or API key. See `../getting-started/SKILL.md` for installation and the full auth model; don't re-derive it here. Profile scoping is the optional `profileKey` tool argument or the `Profile-Key` connection header (the argument wins when both are set). To act as a different client profile, pass its `profileKey` on the call or reconfigure the connection's `Profile-Key`; with neither, calls act under the account's primary/Business profile.
 
 ## Usage guidance
 

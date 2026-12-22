@@ -99,8 +99,8 @@ The response shape matches `get_post_analytics` — see "Analytics on a Post by 
 | `daily` | boolean | no | Return daily time-series values instead of aggregated totals (Facebook, Instagram, Snapchat, TikTok, YouTube). **Do not combine with `period60Days`.** |
 | `period60Days` | boolean | no | TikTok only. Returns only 60-day aggregate totals for comments, shares, and views. **Do not combine with `daily`.** |
 | `youtube` | object | no | `{ lifetime: bool }` — when `lifetime` is true, include `lifetimeLikes` (sum of likes across all public channel videos; channels with >1,000 videos return null; cached 24 h). |
-| `userId` | string | no | X/Twitter only. Analytics for a specific user by numeric Twitter ID instead of the linked account. Use the API key only; supplying a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
-| `userName` | string | no | X/Twitter only. Analytics for a specific user by handle instead of the linked account. Use the API key only; supplying a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
+| `userId` | string | no | X/Twitter only. Analytics for a specific user by numeric Twitter ID instead of the linked account. Runs as the account itself; supplying a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
+| `userName` | string | no | X/Twitter only. Analytics for a specific user by handle instead of the linked account. Runs as the account itself; supplying a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
 
 Example call:
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0
+
+- You can now connect by signing in with your Ayrshare account, so there is no API key to copy. After you install the plugin, run `/mcp`, select **plugin:ayrshare:ayrshare** and choose **Authenticate**.
+- The API key is now optional. Use one where nobody can sign in, such as a CI machine.
+- When you sign in, you pick the client profile that calls act on by default. You can still ask for another profile at any time, without its Profile-Key.
+- Ask "which Ayrshare account am I connected to?" to see your account and default profile.
+- `/ayrshare:setup`, the skills and the agents now cover signing in.
+
+**Check this if** you already use the plugin with an API key: your saved key and settings keep working, and there is nothing to enter again. If you sign in as well, the sign-in is used instead of the key.
+
+**Check this if** you use X/Twitter: signing in doesn't add your X app's keys. Keep your **X Client ID** and **X Client Secret** filled in with `/plugin configure ayrshare@ayrshare`.
+
+To update, run `claude plugin marketplace update ayrshare`, then `claude plugin update ayrshare@ayrshare`, and restart Claude Code. If you added the plugin from Claude's plugin directory (`ayrshare@synced`), Claude Code picks up the new version the next time it starts.
+
 ## 0.4.0
 
 - The plugin's settings now ask for your X app's OAuth 2.0 pair, the **X Client ID** and **X Client Secret**. The plugin sends them in the `X-Twitter-OAuth2-Client-Id` and `X-Twitter-OAuth2-Client-Secret` headers. X apps created on or after December 1, 2026 can post only with this pair.
