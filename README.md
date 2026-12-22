@@ -94,7 +94,7 @@ Whatever scope you install at, your sign-in or API key and the other settings ap
 
 #### Sign in (recommended)
 
-Inside Claude Code, run `/mcp`, select **plugin:ayrshare:ayrshare**, and choose **Authenticate**. From a shell, `claude mcp login plugin:ayrshare:ayrshare` does the same. Your browser opens Ayrshare. Sign in with your main account, pick a **Default profile** if your account has User Profiles, and choose **Approve**. The tools load right away.
+Inside Claude Code, run `/mcp`, select **plugin:ayrshare:ayrshare**, and choose **Authenticate**. From a shell, `claude mcp login plugin:ayrshare:ayrshare` does the same (Claude Code 2.1.186 or later). Your browser opens Ayrshare. Sign in with your main account, pick a **Default profile** if your account has User Profiles, and choose **Approve**. The tools load right away.
 
 - Calls act on the default profile unless you ask for another one. Ask "which Ayrshare account am I connected to?" to check.
 - To change the account or the default profile, choose **Re-authenticate**.
@@ -218,14 +218,14 @@ Every plugin setting is optional: `api_key`, `profile_key`, `x_client_id`, `x_cl
 | Surface | How you connect | Default client profile | X keys |
 |---|---|---|---|
 | **Claude Code** (CLI / IDE / desktop "Code" tab) | Sign in with `/mcp`, or enter an API key with `/plugin configure ayrshare@ayrshare` | Picked when you sign in, or the `profile_key` setting | `x_client_id` + `x_client_secret` settings (or the deprecated `x_api_key` + `x_api_secret`) |
-| **Cowork, claude.ai and the Claude desktop app** | Sign in to the Ayrshare connector | Picked when you sign in | Not available |
+| **Cowork, claude.ai and the Claude desktop app** | Sign in to the Ayrshare connector | Picked when you sign in | Not available yet |
 | **CI / headless** | API key: `claude plugin configure --values-stdin` (2.1.285+), or `--config` on `claude plugin install` | `profile_key` | `x_client_id` + `x_client_secret` (or the deprecated `x_api_key` + `x_api_secret`) |
 
 ## Cowork, claude.ai and the desktop app
 
 These apps don't show a plugin's settings, so you connect by signing in. In Claude, open **Connectors**. If Ayrshare is listed, connect it. If not, add a custom connector with the URL `https://api.ayrshare.com/mcp`, choose OAuth sign-in, and leave the client ID and secret empty. Then sign in and choose **Approve**, as above. See [Sign in from Claude](https://docs.ayrshare.com/additional/mcp-action-connect#sign-in-from-claude) for each step, including Team and Enterprise organizations.
 
-X/Twitter tools don't work there, because these apps have nowhere to enter your X app's keys. X calls return error `419`. Use Claude Code for X.
+X/Twitter tools don't work there yet. X calls need your X app's keys in request headers, and these apps don't accept those headers for Ayrshare today, so X calls return error `419`. Use Claude Code for X.
 
 A Claude Code **`managed-mcp.json`** (see the [managed MCP docs](https://code.claude.com/docs/en/managed-mcp.md)) does not apply to Cowork, and it turns off this plugin's own server in Claude Code.
 

@@ -24,7 +24,7 @@ The six settings:
 
 Signing in does not cover X: X calls need these values with a sign-in too. To use X, fill in both values of at least one X pair. With no X values, any X call fails with error `419`, and other networks are unaffected. With only one value of a pair, every Ayrshare call, on any network, fails with error `419` naming the missing value, even when the other pair is complete. If both pairs are filled in, an X account linked with the Client ID uses the Client ID pair, and an account still on the API Key pair keeps using that pair: it does not move to the Client ID.
 
-**Surface note:** this configures **Claude Code** (CLI, IDE, and the desktop **Code** tab). Cowork and claude.ai do not prompt for plugin settings, so users connect there by signing in, and X is not available there; see the "Cowork, claude.ai and the desktop app" section in the README.
+**Surface note:** this configures **Claude Code** (CLI, IDE, and the desktop **Code** tab). Cowork and claude.ai do not prompt for plugin settings, so users connect there by signing in, and X is not available there yet; see the "Cowork, claude.ai and the desktop app" section in the README.
 
 ## Steps
 
@@ -32,7 +32,7 @@ Signing in does not cover X: X calls need these values with a sign-in too. To us
 
 2. **Connect the account.** Ask how they want to connect, and recommend signing in unless they are setting up a machine where nobody can sign in.
 
-   **To sign in**, they type `/mcp`, select **plugin:ayrshare:ayrshare**, then choose **Authenticate**. (From a shell: `claude mcp login plugin:ayrshare:ayrshare`.) Claude cannot do this for them. Their browser opens Ayrshare:
+   **To sign in**, they type `/mcp`, select **plugin:ayrshare:ayrshare**, then choose **Authenticate**. (From a shell, on Claude Code 2.1.186 or later: `claude mcp login plugin:ayrshare:ayrshare`.) Claude cannot do this for them. Their browser opens Ayrshare:
    - They sign in to the Ayrshare dashboard with their main account if they aren't signed in already. If they are switched into a User Profile, the page asks them to switch to the main account first.
    - If the account has User Profiles, they pick a **Default profile**: the one calls act on unless they ask for another.
    - They choose **Approve**. The tools load right away.

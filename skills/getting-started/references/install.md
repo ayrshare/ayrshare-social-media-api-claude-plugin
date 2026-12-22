@@ -28,7 +28,7 @@ Whatever the scope, the sign-in or API key and the other settings apply once per
 
 ### Sign in
 
-After installing, inside Claude Code, run `/reload-plugins`, then `/mcp`. Select **plugin:ayrshare:ayrshare** and choose **Authenticate**. (From a shell: `claude mcp login plugin:ayrshare:ayrshare`.) The browser opens Ayrshare: sign in with the main account, pick a **Default profile** if the account has User Profiles, and choose **Approve**. The tools load right away. Run `mcp__ayrshare__get_connection_info` to confirm the account and default profile.
+After installing, inside Claude Code, run `/reload-plugins`, then `/mcp`. Select **plugin:ayrshare:ayrshare** and choose **Authenticate**. (From a shell, on Claude Code 2.1.186 or later: `claude mcp login plugin:ayrshare:ayrshare`.) The browser opens Ayrshare: sign in with the main account, pick a **Default profile** if the account has User Profiles, and choose **Approve**. The tools load right away. Run `mcp__ayrshare__get_connection_info` to confirm the account and default profile.
 
 - To change the account or the default profile, choose **Re-authenticate**.
 - To sign out, choose **Clear authentication** there (from a shell: `claude mcp logout plugin:ayrshare:ayrshare`), or choose **Disconnect** on the **Connected Apps** card at https://app.ayrshare.com/account. Resetting the API key also signs out every connected app.
