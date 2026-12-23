@@ -46,8 +46,8 @@ Examples:
 
 ```jsonc
 // Onboarding verification — confirm a freshly linked profile.
-// No profile argument, so this reads the connection's default profile.
-{}
+// Pass the new profile's refId: creating a profile does not make it the default.
+{ "profileRefId": "<the new profile's refId>" }
 ```
 
 Returns the matching posts (published and scheduled), including each post's Ayrshare `id` — the id you feed to `mcp__ayrshare__get_post_analytics`, `mcp__ayrshare__get_post`, `mcp__ayrshare__update_post`, and `mcp__ayrshare__retry_post`. An empty result is valid (e.g. a newly onboarded profile with no posts).

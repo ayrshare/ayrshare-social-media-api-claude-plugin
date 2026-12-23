@@ -99,7 +99,7 @@ Inside Claude Code, run `/mcp`, select **plugin:ayrshare:ayrshare**, and choose 
 - Calls act on the default profile unless you ask for another one. Ask "which Ayrshare account am I connected to?" to check.
 - To change the account or the default profile, choose **Re-authenticate**.
 - To sign out, choose **Clear authentication** there (from a shell: `claude mcp logout plugin:ayrshare:ayrshare`), or choose **Disconnect** on the **Connected Apps** card of your [Account page](https://app.ayrshare.com/account). Resetting your API key also signs out every connected app.
-- If you sign in while an API key is saved, the sign-in is used.
+- If you sign in while an API key is saved, the sign-in is used. After you sign out, the plugin goes back to the saved key and stays connected. To disconnect fully, sign out and then uninstall the plugin at every scope `claude plugin list` shows, which deletes the saved key.
 
 #### Settings: API key, Profile-Key and X keys
 
