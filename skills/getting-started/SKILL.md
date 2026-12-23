@@ -34,7 +34,9 @@ If a key is saved and the user also signs in, the sign-in is used.
 3. The `Profile-Key` connection header (the plugin's Profile-Key setting).
 4. Otherwise, the account's **primary** profile.
 
-A per-call argument lets you act as a client you learn about at runtime, with no settings change and no restart. The account-level and no-social-account tools ignore it (see *Which tools accept a profile argument* below). `generate_jwt_social_linking_url` **requires** a client profile: pass `profileRefId` when signed in, or `profileKey` with an API key. A client profile set as the default works too.
+Picking the primary profile at sign-in does not turn off a saved Profile-Key: calls still act as that client. To clear the setting, see `references/install.md`. For a single call as the primary profile, pass the `account.refId` that `get_connection_info` returns as `profileRefId`.
+
+A per-call argument lets you act as a client you learn about at runtime, with no settings change and no restart. The account-level and no-social-account tools ignore it (see *Which tools accept a profile argument* below). `generate_jwt_social_linking_url` **requires** a client profile: pass `profileRefId` when signed in, or `profileKey` with an API key. When signed in, a client profile picked at sign-in works too, but a saved Profile-Key does not.
 
 **The rule in one line:** the connection sets the account; the profile selection sets the identity. `list_profiles` and `create_profile` are account-level; the profile-scoped tools act on the profile the order above gives.
 
@@ -45,7 +47,7 @@ Most tools are **profile-scoped** and accept the optional `profileRefId` argumen
 - **Account-level** (operate on the account, not a sub-profile): `create_profile`, `list_profiles`, `get_connection_info`.
 - **Utility / AI tools** (no per-call sub-profile selection): `validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`. (`recommend_hashtags` uses the TikTok account linked to the connection's default profile.)
 
-**One exception:** on `get_platform_history` and `get_social_network_analytics`, a `userId`/`userName` lookup (a specific X/Twitter user, not your linked account) runs as the account itself (sign-in or API key), with no profile. Supplying a `profileKey` (argument *or* `Profile-Key` header) together with `userId`/`userName` returns **Error 400**.
+**One exception:** on `get_platform_history` and `get_social_network_analytics`, a `userId`/`userName` lookup (a specific X/Twitter user, not your linked account) runs as the account itself (sign-in or API key), with no client profile. If a client profile applies to the call, it returns **Error 400**, whether it comes from an argument, from the default picked at sign-in, or from a saved Profile-Key. Leaving the argument out does not avoid that. When the default is a client profile, pass the `account.refId` that `get_connection_info` returns as `profileRefId` (it stands for the primary profile).
 
 ### Setting the profile: connection default vs per-call argument
 
@@ -154,7 +156,7 @@ The `?utm_source=claude` query parameter MUST be preserved exactly — it is sig
 
 ## Gotchas
 
-- **Losing track of which profile a call targets.** The per-call argument wins over the connection's default profile. Without an argument, calls act on that default: the profile picked at sign-in, else the Profile-Key setting, else the primary profile. Changing the Profile-Key setting does not change a default picked at sign-in. Call `get_connection_info` to see the default. The account-level tools (`create_profile`, `list_profiles`, `get_connection_info`) and the no-social-account tools (`validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`) take no profile argument. On `get_platform_history` / `get_social_network_analytics`, a `userId`/`userName` lookup takes no profile (a `profileKey` there returns Error 400).
+- **Losing track of which profile a call targets.** The per-call argument wins over the connection's default profile. Without an argument, calls act on that default: the profile picked at sign-in, else the Profile-Key setting, else the primary profile. Changing the Profile-Key setting does not change a default picked at sign-in. Call `get_connection_info` to see the default. The account-level tools (`create_profile`, `list_profiles`, `get_connection_info`) and the no-social-account tools (`validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`) take no profile argument. On `get_platform_history` / `get_social_network_analytics`, a `userId`/`userName` lookup must run as the primary profile: when the default is a client profile, pass the `account.refId` that `get_connection_info` returns as `profileRefId` (it stands for the primary profile), or the call returns Error 400.
 - **Reaching for a tool that doesn't exist.** There is no `get_user`, `delete_post`, `delete_comment`, `delete_profile`, or media upload/list/resize tool. Deleting profiles is done in the dashboard / REST API; linking a client's accounts is done by the client opening a `generate_jwt_social_linking_url` URL in their browser (the MCP mints the link but does not run the OAuth).
 - **Verifying before the server reconnects.** Every change to the plugin's settings (key, Profile-Key, X keys) takes effect only after `/reload-plugins` or a restart; until then the old values are still sent. No sign-in and no key shows up as missing Ayrshare tools and **needs sign-in** in `/mcp`, not as a 401/403. After the reload, verify with `mcp__ayrshare__get_connection_info`.
 - **Expecting a sign-in to cover X.** X calls also need the X Client ID and X Client Secret settings. Without them they return `419`, while other networks work.

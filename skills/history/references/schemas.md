@@ -64,8 +64,8 @@ Returns **native** social posts for a single platform, **including posts not cre
 | `limit` | integer | no | Max number of posts to return, 1-500 (default 10). Keep at or below 100 for best performance. |
 | `skipAnalytics` | boolean | no | Return only the Social Post ID without full analytics (faster; avoids errors when limit > 100). |
 | `pagePublished` | boolean | no | Facebook only — when true, return only posts published by the Page itself. |
-| `userId` | string | no | Twitter/X only, target user by numeric Twitter ID. Runs as the account itself; a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
-| `userName` | string | no | Twitter/X only, target user by handle. Runs as the account itself; a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
+| `userId` | string | no | Twitter/X only, target user by numeric Twitter ID. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400; pass `account.refId` from `get_connection_info` as `profileRefId`. |
+| `userName` | string | no | Twitter/X only, target user by handle. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400; pass `account.refId` from `get_connection_info` as `profileRefId`. |
 | `next` | string | no | Pagination cursor returned by a prior call (`meta.pagination.next`). |
 | `since` | string | no | Facebook only — ISO date filtering posts on or after (e.g. `2026-03-17`). |
 | `until` | string | no | Facebook only — ISO date filtering posts on or before (e.g. `2026-03-20`). |

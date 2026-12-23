@@ -30,7 +30,7 @@ Full input schemas, example payloads, the per-platform metric notes, and example
 
 All three tools are profile-scoped: choose the profile with an optional tool argument, `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key. Without one, calls act on the connection's default profile: the one picked at sign-in, else the Profile-Key setting, else the primary profile. Full model: `../getting-started/SKILL.md`.
 
-**Exception, `get_social_network_analytics` `userId`/`userName` (Twitter/X):** targeting a specific X user by `userId` (numeric Twitter ID) or `userName` (handle) instead of the linked account must run as the account itself (sign-in or API key), with no profile argument; that lookup is not profile-scoped. Supplying a `profileKey` (argument *or* `Profile-Key` header) alongside `userId`/`userName` returns **Error 400**. All other analytics calls are profile-scoped as above. See `references/schemas.md`.
+**Exception, `get_social_network_analytics` `userId`/`userName` (Twitter/X):** targeting a specific X user by `userId` (numeric Twitter ID) or `userName` (handle) instead of the linked account must run as the account itself (sign-in or API key), not as a client profile; that lookup is not profile-scoped. If a client profile applies (an argument, the default picked at sign-in, or a saved Profile-Key), it returns **Error 400**. When the default is a client profile, pass the `account.refId` that `get_connection_info` returns as `profileRefId` (it stands for the primary profile). All other analytics calls are profile-scoped as above. See `references/schemas.md`.
 
 ## Usage guidance
 

@@ -26,7 +26,7 @@ Full input schemas and example payloads/responses are in [`references/schemas.md
 
 Both tools are **profile-scoped**. To read one client's posts, pass `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key, on the call. Without either, the call uses the connection's default profile. How the default is chosen: `../getting-started/SKILL.md`.
 
-**Exception, `get_platform_history` `userId`/`userName` (Twitter/X):** when you target a specific X user by `userId` (numeric Twitter ID) or `userName` (handle), that lookup runs as the account itself; it is not profile-scoped. A `profileKey` (argument *or* `Profile-Key` header) alongside `userId`/`userName` returns **Error 400**. Every other history call (and `get_post_history` entirely) is profile-scoped as above. See `references/schemas.md`.
+**Exception, `get_platform_history` `userId`/`userName` (Twitter/X):** when you target a specific X user by `userId` (numeric Twitter ID) or `userName` (handle), that lookup runs as the account itself; it is not profile-scoped. If a client profile applies (an argument, the default picked at sign-in, or a saved Profile-Key), it returns **Error 400**. When the default is a client profile, pass the `account.refId` that `get_connection_info` returns as `profileRefId` (it stands for the primary profile). Every other history call (and `get_post_history` entirely) is profile-scoped as above. See `references/schemas.md`.
 
 ## Usage guidance
 
