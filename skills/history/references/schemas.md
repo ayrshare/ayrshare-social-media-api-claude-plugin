@@ -5,7 +5,7 @@ The MCP server reaches the Ayrshare API through two history tools:
 - `mcp__ayrshare__get_post_history` (`GET /history`) — posts sent via Ayrshare (Ayrshare Post IDs).
 - `mcp__ayrshare__get_platform_history` (`GET /history/:platform`) — native social posts, including posts not made via Ayrshare (native Social Post IDs).
 
-Both are **profile-scoped**: choose the profile with an optional `profileKey` tool argument or the `Profile-Key` connection header (the argument wins when both are set). With neither, calls act on the account's primary/Business profile.
+Both are **profile-scoped**: choose the profile with an optional tool argument, `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key. Without one, calls act on the connection's default profile: the one picked at sign-in, else the Profile-Key setting, else the primary profile.
 
 ## `mcp__ayrshare__get_post_history`
 
@@ -30,7 +30,7 @@ Returns Ayrshare Post IDs for posts published or scheduled through Ayrshare. All
 Examples:
 
 ```jsonc
-// Last 7 days on LinkedIn, up to 50 posts (profile chosen by the connection's Profile-Key header)
+// Last 7 days on LinkedIn, up to 50 posts (on the connection's default profile)
 { "lastDays": 7, "platforms": ["linkedin"], "limit": 50 }
 ```
 
@@ -46,7 +46,7 @@ Examples:
 
 ```jsonc
 // Onboarding verification — confirm a freshly linked profile.
-// Scope comes from the connection's Profile-Key header, not this payload.
+// No profile argument, so this reads the connection's default profile.
 {}
 ```
 

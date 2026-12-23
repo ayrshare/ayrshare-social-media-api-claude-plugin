@@ -50,7 +50,7 @@ jobs:
             exit 1
           fi
       # A configured Authorization header turns off sign-in in Claude Code, even when
-      # the header is empty. The saved API key goes in X-Ayrshare-Api-Key instead.
+      # the header is empty. The saved API key goes in Ayrshare-Api-Key instead.
       - name: No Authorization header in the MCP config
         run: |
           if grep -niE '"authorization"' .mcp.json; then

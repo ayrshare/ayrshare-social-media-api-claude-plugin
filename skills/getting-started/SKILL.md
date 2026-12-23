@@ -21,7 +21,7 @@ Not sure who you are acting as? Call `mcp__ayrshare__get_connection_info`. It ta
 **The account: sign in, or use an API key.** Both give the same tools, and the account's plan decides what works. The multi-profile features (Profiles) require a **Business plan**.
 
 - **Sign in (recommended).** The user runs `/mcp`, selects **plugin:ayrshare:ayrshare** and chooses **Authenticate**. Their browser opens Ayrshare; they sign in, pick a default profile if they have User Profiles, and choose **Approve**. You cannot do this for them.
-- **API key.** Entered once in the plugin's settings (`/plugin configure ayrshare@ayrshare`; `/ayrshare:setup` explains it) and sent as the `X-Ayrshare-Api-Key` header. For machines where nobody can sign in, or users who prefer a key.
+- **API key.** Entered once in the plugin's settings (`/plugin configure ayrshare@ayrshare`; `/ayrshare:setup` explains it) and sent as the `Ayrshare-Api-Key` header. For machines where nobody can sign in, or users who prefer a key.
 
 If a key is saved and the user also signs in, the sign-in is used.
 
@@ -29,21 +29,21 @@ If a key is saved and the user also signs in, the sign-in is used.
 
 **The target profile (optional).** Which client or customer profile a call acts on, in this order:
 
-1. A `profileKey` tool argument, or a `profileRefId` tool argument (`profileKey` wins if both are given). `profileRefId` is the `refId` that `list_profiles` returns, so you can act on any profile without holding its key.
+1. A `profileRefId` tool argument: the `refId` that `list_profiles` returns. With an API key, `profileKey` works too (and wins if both are given). When the user is signed in, tools refuse `profileKey` with Error 400.
 2. The client profile the user picked as the default when they signed in.
 3. The `Profile-Key` connection header (the plugin's Profile-Key setting).
 4. Otherwise, the account's **primary** profile.
 
-A per-call argument lets you act as a client you learn about at runtime, with no settings change and no restart. The account-level and no-social-account tools ignore it (see *Which tools accept a profile argument* below). `generate_jwt_social_linking_url` **requires** the client's `profileKey`, as the argument or the header, and does not take `profileRefId`.
+A per-call argument lets you act as a client you learn about at runtime, with no settings change and no restart. The account-level and no-social-account tools ignore it (see *Which tools accept a profile argument* below). `generate_jwt_social_linking_url` **requires** a client profile: pass `profileRefId` when signed in, or `profileKey` with an API key. A client profile set as the default works too.
 
 **The rule in one line:** the connection sets the account; the profile selection sets the identity. `list_profiles` and `create_profile` are account-level; the profile-scoped tools act on the profile the order above gives.
 
 ### Which tools accept a profile argument
 
-Most tools are **profile-scoped** and accept the optional `profileKey` and `profileRefId` arguments: the **post**, **history**, **analytics**, **comments**, **messages**, **webhook** and ads tools. `generate_jwt_social_linking_url` accepts `profileKey` only. Seven tools take neither:
+Most tools are **profile-scoped** and accept the optional `profileRefId` argument, plus `profileKey` with an API key: the **post**, **history**, **analytics**, **comments**, **messages**, **webhook** and ads tools. `generate_jwt_social_linking_url` takes `profileRefId` when signed in and `profileKey` with an API key, not both. Seven tools take no profile argument:
 
 - **Account-level** (operate on the account, not a sub-profile): `create_profile`, `list_profiles`, `get_connection_info`.
-- **Utility / AI tools** (no per-call sub-profile selection): `validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`. (`recommend_hashtags` still reads the `Profile-Key` header to pick whose linked TikTok account it uses; it just does not accept the per-call argument.)
+- **Utility / AI tools** (no per-call sub-profile selection): `validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`. (`recommend_hashtags` uses the TikTok account linked to the connection's default profile.)
 
 **One exception:** on `get_platform_history` and `get_social_network_analytics`, a `userId`/`userName` lookup (a specific X/Twitter user, not your linked account) runs as the account itself (sign-in or API key), with no profile. Supplying a `profileKey` (argument *or* `Profile-Key` header) together with `userId`/`userName` returns **Error 400**.
 
@@ -52,13 +52,13 @@ Most tools are **profile-scoped** and accept the optional `profileKey` and `prof
 **As the connection's default (every call).** With a sign-in, the user picks the default profile on the consent page; to change it, they choose **Re-authenticate** in `/mcp`. With an API key, the bundled `.mcp.json` already carries the header, filled from the plugin's optional `profile_key` setting (empty by default):
 ```jsonc
 "headers": {
-  "X-Ayrshare-Api-Key": "<the api_key setting>",   // empty by default → the user signs in
+  "Ayrshare-Api-Key": "<the api_key setting>",   // empty by default → the user signs in
   "Profile-Key": "<the profile_key setting>"   // empty by default → primary profile
 }
 ```
 So the user just fills in **Profile-Key** with `/plugin configure ayrshare@ayrshare` and runs `/reload-plugins`; every call on that connection then defaults to that profile. Leave it empty and the header goes out empty, which the server treats as "act on the primary profile." (For a non-plugin `claude mcp add` setup with a key, add the `Profile-Key` header yourself alongside `Authorization: Bearer <API key>`.)
 
-**As a per-call argument (no restart).** Pass `profileRefId` (from `list_profiles`) or `profileKey` on a profile-scoped tool call to act as a specific client for that single call. The argument takes precedence over the default:
+**As a per-call argument (no restart).** Pass `profileRefId` (from `list_profiles`) on a profile-scoped tool call to act as a specific client for that single call. The argument takes precedence over the default:
 ```jsonc
 // e.g. get this client's recent posts without changing the connection
 { "limit": 25, "profileRefId": "<the client's refId from list_profiles>" }
@@ -124,12 +124,12 @@ claude mcp add ayrshare --transport http \
 
 Onboarding a new client means creating a profile under your Business account, getting that client's social accounts linked, then acting as that profile.
 
-1. **`mcp__ayrshare__create_profile`** (account-level) — pass a `title`; returns the `profileKey`. Capture it (store it securely — it is sensitive).
-2. **Mint the linking URL with `mcp__ayrshare__generate_jwt_social_linking_url`,** passing the `profileKey` from step 1 as the `profileKey` argument. No header change and no restart are needed; the argument selects the target profile for that call (the `Profile-Key` header still works as an alternative). It needs **no private key or domain** and returns a hosted linking `url` (it works for the linking domain's lifetime, 5 minutes by default, or `expiresIn` minutes on the Max Pack). Hand the `url` to that client only; they open it in a browser to OAuth their accounts. (The Ayrshare dashboard's linking page and the REST endpoint `POST /profiles/link-sessions` are equivalent alternatives.) Requires a provisioned social-linking domain (Business/Enterprise). Full schema in `../profiles/SKILL.md`.
-3. **Act as the new profile** for ongoing posting/analytics/comments/etc.: pass its `profileRefId` (or `profileKey`) as the tool argument on each call. To make it the default for the whole connection, a signed-in user chooses **Re-authenticate** in `/mcp` and picks it; with an API key, they fill in the plugin's Profile-Key setting with `/plugin configure ayrshare@ayrshare` and run `/reload-plugins`. `create_profile`/`list_profiles` ignore both and stay account-level.
-4. **Verify:** `mcp__ayrshare__list_profiles` shows the profile and its linked platforms; `mcp__ayrshare__get_post_history` (with the `profileRefId` or `profileKey` argument) confirms you are acting on the right profile.
+1. **`mcp__ayrshare__create_profile`** (account-level) — pass a `title`; returns the new profile's `refId`. With an API key it also returns the `profileKey`: capture it and store it securely, because it is sensitive and shown once.
+2. **Mint the linking URL with `mcp__ayrshare__generate_jwt_social_linking_url`,** passing the `refId` from step 1 as `profileRefId` when signed in, or the `profileKey` as `profileKey` with an API key. No settings change and no restart are needed. It needs **no private key or domain** and returns a hosted linking `url` (it works for the linking domain's lifetime, 5 minutes by default, or `expiresIn` minutes on the Max Pack). Hand the `url` to that client only; they open it in a browser to OAuth their accounts. (The Ayrshare dashboard's linking page and the REST endpoint `POST /profiles/link-sessions` are equivalent alternatives.) Requires a provisioned social-linking domain (Business/Enterprise). Full schema in `../profiles/SKILL.md`.
+3. **Act as the new profile** for ongoing posting/analytics/comments/etc.: pass its `profileRefId` on each call. To make it the default for the whole connection, a signed-in user chooses **Re-authenticate** in `/mcp` and picks it; with an API key, they fill in the plugin's Profile-Key setting with `/plugin configure ayrshare@ayrshare` and run `/reload-plugins`. `create_profile`/`list_profiles` ignore both and stay account-level.
+4. **Verify:** `mcp__ayrshare__list_profiles` shows the profile and its linked platforms; `mcp__ayrshare__get_post_history` (with the `profileRefId` argument) confirms you are acting on the right profile.
 
-Don't over-railroad this. A client may already have a `profileKey`, in which case skip to step 2.
+Don't over-railroad this. A client may already have a profile (check `list_profiles`), in which case skip to step 2.
 
 ## Retry safety (global — referenced by every group skill)
 
@@ -154,11 +154,11 @@ The `?utm_source=claude` query parameter MUST be preserved exactly — it is sig
 
 ## Gotchas
 
-- **Losing track of which profile a call targets.** The `profileKey` tool argument (or `profileRefId`) wins over the connection's default profile; with neither set, calls act on the primary profile. Call `get_connection_info` to see the default. The account-level tools (`create_profile`, `list_profiles`, `get_connection_info`) and the no-social-account tools (`validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`) accept neither. On `get_platform_history` / `get_social_network_analytics`, a `userId`/`userName` lookup takes no profile (a `profileKey` there returns Error 400).
+- **Losing track of which profile a call targets.** The per-call argument wins over the connection's default profile. Without an argument, calls act on that default: the profile picked at sign-in, else the Profile-Key setting, else the primary profile. Changing the Profile-Key setting does not change a default picked at sign-in. Call `get_connection_info` to see the default. The account-level tools (`create_profile`, `list_profiles`, `get_connection_info`) and the no-social-account tools (`validate_media`, `explain_error`, `generate_post`, `recommend_hashtags`) take no profile argument. On `get_platform_history` / `get_social_network_analytics`, a `userId`/`userName` lookup takes no profile (a `profileKey` there returns Error 400).
 - **Reaching for a tool that doesn't exist.** There is no `get_user`, `delete_post`, `delete_comment`, `delete_profile`, or media upload/list/resize tool. Deleting profiles is done in the dashboard / REST API; linking a client's accounts is done by the client opening a `generate_jwt_social_linking_url` URL in their browser (the MCP mints the link but does not run the OAuth).
 - **Verifying before the server reconnects.** Every change to the plugin's settings (key, Profile-Key, X keys) takes effect only after `/reload-plugins` or a restart; until then the old values are still sent. No sign-in and no key shows up as missing Ayrshare tools and **needs sign-in** in `/mcp`, not as a 401/403. After the reload, verify with `mcp__ayrshare__get_connection_info`.
 - **Expecting a sign-in to cover X.** X calls also need the X Client ID and X Client Secret settings. Without them they return `419`, while other networks work.
 - **Auto-retrying a failed write.** Never retry a write on a 4xx; call `explain_error` and surface it. To re-attempt a failed post use `retry_post` (once, only if retryable), never a second `create_post`. 429 gets exactly one retry.
 - **Assuming a non-Business plan works for Profiles.** Profiles and multi-profile onboarding require a Business plan. A Launch/free-trial key fails these even though the key is valid for single-account posting.
 - **Dropping `utm_source=claude`.** The trial link's query param is attribution; keep it byte-for-byte.
-- **Assuming you must restart to switch clients.** You don't. Pass the target client's `profileRefId` or `profileKey` as a tool argument and that single call acts as them. Change the connection's default only when you want every call to act as one client.
+- **Assuming you must restart to switch clients.** You don't. Pass the target client's `profileRefId` as a tool argument and that single call acts as them. Change the connection's default only when you want every call to act as one client.

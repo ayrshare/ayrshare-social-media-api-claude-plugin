@@ -6,7 +6,7 @@ The MCP server exposes three analytics tools:
 - `mcp__ayrshare__get_post_analytics_by_social_id` → `POST /analytics/post` — per-post metrics by **native Social Post ID**.
 - `mcp__ayrshare__get_social_network_analytics` → `POST /analytics/social` — account/network-level analytics.
 
-All three are profile-scoped: choose the profile with an optional `profileKey` tool argument or the `Profile-Key` connection header (the argument wins when both are set). With neither, calls act on the account's primary/Business profile.
+All three are profile-scoped: choose the profile with an optional tool argument, `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key. Without one, calls act on the connection's default profile: the one picked at sign-in, else the Profile-Key setting, else the primary profile.
 
 Platform enums:
 - `POST_PLATFORMS` (used by `get_social_network_analytics`, and by `platforms` in `get_post_analytics`): twitter, facebook, instagram, linkedin, tiktok, youtube, pinterest, reddit, telegram, gmb, bluesky, snapchat, threads.

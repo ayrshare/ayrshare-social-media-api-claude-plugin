@@ -17,8 +17,8 @@ The six settings:
 
 | Setting | Required | What it does |
 |---|---|---|
-| **Ayrshare API key** (`api_key`) | No, sign in instead | Connects without a sign-in. Sent as the `X-Ayrshare-Api-Key` header on every call. From https://app.ayrshare.com, Settings, then API Key. |
-| **Profile-Key** (`profile_key`) | No | Makes every call act as one client profile by default. Leave it empty to act on the account's primary profile. A `profileKey` or `profileRefId` tool argument on a single call still overrides it. When the user signs in and picks a client profile as the default, that choice is used instead of this setting. |
+| **Ayrshare API key** (`api_key`) | No, sign in instead | Connects without a sign-in. Sent as the `Ayrshare-Api-Key` header on every call. From https://app.ayrshare.com, Settings, then API Key. |
+| **Profile-Key** (`profile_key`) | No | Makes every call act as one client profile by default. Leave it empty to act on the account's primary profile. A `profileRefId` tool argument on a single call still overrides it. When the user signs in and picks a client profile as the default, that choice is used instead of this setting. |
 | **X Client ID** (`x_client_id`) and **X Client Secret** (`x_client_secret`) | Only for X/Twitter (posting, analytics, messages) | Your X app's OAuth 2.0 pair, sent as the `X-Twitter-OAuth2-Client-Id` and `X-Twitter-OAuth2-Client-Secret` headers. To create and set up the X app, see https://docs.ayrshare.com/x-api-setup. The Client ID is in the X Developer Console under Apps, your app, Keys & Tokens, then OAuth 2.0 keys. X shows the full Client Secret only once, when the app's user authentication is set up. |
 | **X API Key** (`x_api_key`) and **X API Secret** (`x_api_secret`), deprecated | Only for an X app created before December 1, 2026 that still uses them | The older OAuth 1.0a pair (the X Developer Console calls them Consumer Key and Consumer Key Secret, under Keys & Tokens, OAuth 1.0 Keys), sent as the `X-Twitter-OAuth1-Api-Key` and `X-Twitter-OAuth1-Api-Secret` headers. They work until March 31, 2027, when X turns them off, for X accounts linked with them. |
 

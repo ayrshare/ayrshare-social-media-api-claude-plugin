@@ -1,6 +1,6 @@
 # Profiles — Input Schemas & Examples
 
-These tools run against the Ayrshare MCP server at `https://api.ayrshare.com/mcp` with the user's sign-in or API key. `get_connection_info` takes no inputs and returns `connection` (`sign-in` or `api-key`), `account`, and `defaultProfile`; it never returns a key. `create_profile` and `list_profiles` are account-level and **ignore** `Profile-Key` (and take no `profileKey` argument). `generate_jwt_social_linking_url` is profile-scoped: it mints the linking URL for the target sub-profile, supplied as the **`profileKey` argument** or the **`Profile-Key` connection header** (required; the argument wins), and needs no signing credentials (nothing is signed, and the server finds the account's linking domain). No `profileKey` is ever used as the auth key. Endpoints below are the underlying Ayrshare REST routes each tool maps to.
+These tools run against the Ayrshare MCP server at `https://api.ayrshare.com/mcp` with the user's sign-in or API key. `get_connection_info` takes no inputs and returns `connection` (`sign-in` or `api-key`), `account`, and `defaultProfile`; it never returns a key. `create_profile` and `list_profiles` are account-level: they take no profile argument and ignore the default profile. `generate_jwt_social_linking_url` is profile-scoped: it mints the linking URL for the target sub-profile, supplied as **`profileRefId`** when signed in or **`profileKey`** with an API key (required, unless a client profile is the default), and needs no signing credentials (nothing is signed, and the server finds the account's linking domain). No `profileKey` is ever used as the auth key. Endpoints below are the underlying Ayrshare REST routes each tool maps to.
 
 ## `mcp__ayrshare__create_profile`
 
@@ -39,7 +39,7 @@ Example call (team profile with white-label chrome):
 }
 ```
 
-The response contains the new profile's sensitive `profileKey` (and `refId`). **Capture the `profileKey`** — it is shown once and the API cannot return it again (a lost key is recoverable only from the Ayrshare dashboard), and it is what `generate_jwt_social_linking_url` needs. Pass it as the `profileKey` argument, or save as the plugin's Profile-Key setting (sent as the `Profile-Key` header after `/reload-plugins`), to operate as this profile downstream (posting, analytics, history). Treat it like a credential.
+The response contains the new profile's `refId`. When the user is signed in, use it as `profileRefId` on every later call, `generate_jwt_social_linking_url` included. With an API key, the response also contains the sensitive `profileKey`. **Capture the `profileKey`** — it is shown once and the API cannot return it again (a lost key is recoverable only from the Ayrshare dashboard), and it is what `generate_jwt_social_linking_url` needs. Pass it as the `profileKey` argument, or save as the plugin's Profile-Key setting (sent as the `Profile-Key` header after `/reload-plugins`), to operate as this profile downstream (posting, analytics, history). Treat it like a credential.
 
 ## `mcp__ayrshare__list_profiles`
 
@@ -86,13 +86,14 @@ Mints a single sign-on **social-account linking URL** for one User Profile (sub-
 
 **Despite its name, it makes no JWT.** It creates a link session, the same as the REST endpoint `POST /profiles/link-sessions`, which is now the recommended way to create a linking URL. `POST /profiles/generateJWT` is deprecated but fully supported, with no removal date.
 
-**Target profile = the `profileKey` argument or `Profile-Key` header (required).** Supply the target sub-profile's key (the value `create_profile` returned) as the `profileKey` argument or the connection's `Profile-Key` header; the argument wins when both are present. That is what the tool mints the link for. If neither is set, the tool returns a 400 asking for it.
+**Target profile (required).** When signed in, pass the sub-profile's `refId` as `profileRefId`. With an API key, pass its key (the value `create_profile` returned) as `profileKey`. Without an argument, the tool uses the connection's default client profile. If there is none, it returns a 400 asking for a profile.
 
 **No signing credentials.** You do **not** supply a private key or domain. Nothing is signed, and the server finds your account's linking domain itself, so there are no `X-Ayrshare-*` headers for this tool. It does require the account to have a **provisioned social-linking domain (Business/Enterprise plans)**; otherwise the call fails with error `189` ("Missing or incorrect domain"). A `Profile-Key` for the primary profile or a team member gets error `552`: linking URLs are for User Profiles only. If you link X with your own developer app, the connection's X headers apply: `X-Twitter-OAuth2-Client-Id` / `X-Twitter-OAuth2-Client-Secret` (the plugin's X Client ID and X Client Secret settings), or, for an app created before December 1, 2026, the deprecated `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret`. When both pairs are set, the link uses the OAuth 2.0 pair, so X accounts linked through it are on OAuth 2.0.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `profileKey` | string | yes\* | Target sub-profile whose linking page this URL opens. \*Required, but may instead be supplied via the `Profile-Key` connection header; when both are present the argument wins. |
+| `profileRefId` | string | yes\* | Signed in only. The `refId` of the sub-profile whose linking page this URL opens. |
+| `profileKey` | string | yes\* | API key only. The key of that sub-profile. \*Pass the one that fits the connection, unless a client profile is already the default. |
 | `logout` | boolean | no | Auto-log-out the current profile session when the URL is opened. Not recommended in production. |
 | `redirect` | string (URL) | no | Where to send the user after they click "Done" / the logo. |
 | `allowedSocial` | array of strings | no | Restrict which networks appear on the linking page (overrides the account's Social Networks config). Values: bluesky, facebook, gmb, instagram, linkedin, pinterest, reddit, snapchat, telegram, threads, tiktok, twitter, youtube. |
@@ -101,19 +102,19 @@ Mints a single sign-on **social-account linking URL** for one User Profile (sub-
 | `expiresIn` | number | no | Link lifetime in **minutes** (1-2880). Omit it to use your linking domain's lifetime (5 minutes unless your domain was set up with a different lifetime). **Requires the Max Pack.** |
 | `email` | object | no | Send a Connect Accounts email with the link directly to the user. **Requires the Max Pack.** Fields: `to` (required), `bcc`, `termsUrl`, `privacyUrl`, `company`, `contactEmail`. |
 
-Apart from the target profile (the `profileKey` argument or `Profile-Key` header, required), all fields are optional; with only the target profile set, the tool mints a default linking URL for it.
+Apart from the target profile (required), all fields are optional; with only the target profile set, the tool mints a default linking URL for it.
 
-Example call (minimal, pass the target profile as the `profileKey` argument; equivalently, set the `Profile-Key` header instead and send `{}`):
+Example call (minimal, signed in; with an API key, send `profileKey` instead of `profileRefId`):
 
 ```json
-{ "profileKey": "<target sub-profile's profileKey>" }
+{ "profileRefId": "<target sub-profile's refId>" }
 ```
 
 Example call (restricted networks, 1-hour link, custom redirect):
 
 ```json
 {
-  "profileKey": "<target sub-profile's profileKey>",
+  "profileRefId": "<target sub-profile's refId>",
   "allowedSocial": ["facebook", "instagram", "linkedin", "tiktok"],
   "expiresIn": 60,
   "redirect": "https://acme.example/onboarding/done"
