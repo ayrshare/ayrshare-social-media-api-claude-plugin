@@ -41,14 +41,14 @@
     "profile_key": {
       "type": "string",
       "title": "Profile-Key (optional)",
-      "description": "A client profile's Profile-Key, to make every call act as that client by default. Leave it empty to act on your primary profile, or on the default profile you pick when you sign in. If you pick a client profile when you sign in, that choice is used instead of this setting. Once saved, a blank field keeps the old value; run /ayrshare:setup to remove it.",
+      "description": "A client profile's Profile-Key, to make every call act as that client by default. Leave it empty to act on your primary profile, or on the default profile you pick when you sign in. If you pick a client profile when you sign in, that choice is used instead of this setting. Once saved, a blank field keeps the old value; run /ayrshare:setup to remove it. If you sign in, sign in again after changing any setting.",
       "default": "",
       "sensitive": true
     },
     "x_client_id": {
       "type": "string",
       "title": "X Client ID (optional)",
-      "description": "Your X app's OAuth 2.0 Client ID, from the X Developer Console: Apps, your app, Keys & Tokens, then OAuth 2.0 keys. Needed for X/Twitter calls (posting, analytics, messages), even when you sign in, unless you still use the deprecated X API Key pair. Set it with the X Client Secret, or leave both empty. If only one is saved, every Ayrshare call fails until you add the other. Setup guide: docs.ayrshare.com/x-api-setup. Once saved, a blank field keeps the old value.",
+      "description": "Your X app's OAuth 2.0 Client ID, from the X Developer Console: Apps, your app, Keys & Tokens, then OAuth 2.0 keys. Needed for X/Twitter calls (posting, analytics, messages), even when you sign in, unless you still use the deprecated X API Key pair. Set it with the X Client Secret, or leave both empty. If only one is saved, every Ayrshare call fails until you add the other. Setup guide: docs.ayrshare.com/x-api-setup. Once saved, a blank field keeps the old value. If you sign in, sign in again after changing any setting.",
       "default": "",
       "sensitive": true
     },

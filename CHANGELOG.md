@@ -12,7 +12,7 @@
 
 **Check this if** you are updating from version 0.2.2 or earlier, including from Claude's plugin directory: sign in once after the update, or enter your API key in the plugin's settings. Until you do, the Ayrshare tools don't load. If you use X, enter your X values too. This version needs Claude Code 2.1.119 or later.
 
-**Check this if** you use X/Twitter: signing in doesn't add your X app's keys. Keep your **X Client ID** and **X Client Secret** filled in with `/plugin configure ayrshare@ayrshare`.
+**Check this if** you use X/Twitter: signing in doesn't add your X app's keys. Keep your **X Client ID** and **X Client Secret** filled in with `/plugin configure ayrshare@ayrshare`. Save them before you sign in: changing any of the plugin's settings later ends your sign-in, so you sign in again.
 
 To update, run `claude plugin marketplace update ayrshare`, then `claude plugin update ayrshare@ayrshare`, and restart Claude Code. If you added the plugin from Claude's plugin directory (`ayrshare@synced`), Claude Code picks up the new version the next time it starts.
 

@@ -28,6 +28,8 @@ Whatever the scope, the sign-in or API key and the other settings apply once per
 
 ### Sign in
 
+For X keys or a Profile-Key, save those settings first (next section), then sign in: changing any setting later ends the sign-in.
+
 After installing, inside Claude Code, run `/reload-plugins`, then `/mcp`. Select **plugin:ayrshare:ayrshare** and choose **Authenticate**. (From a shell, on Claude Code 2.1.186 or later: `claude mcp login plugin:ayrshare:ayrshare`.) The browser opens Ayrshare: sign in with the main account, pick a **Default profile** if the account has User Profiles, and choose **Approve**. The tools load right away. Run `mcp__ayrshare__get_connection_info` to confirm the account and default profile.
 
 - To change the account or the default profile, choose **Re-authenticate**.
@@ -47,6 +49,8 @@ If the plugin was added from Claude's plugin directory on claude.ai, Claude Code
 The dialog has six optional settings: the **Ayrshare API key** and five others (see *Optional configuration* below). Claude Code masks each value as it is typed and stores it in the system's secure credential store, not in a settings file. The plugin's bundled `.mcp.json` reads the values from there, so there is nothing else to set. `/ayrshare:setup` explains each field; it never asks for a key in the chat.
 
 After saving, run `/reload-plugins` (or restart Claude Code) so the server connects with the new values. Then run `mcp__ayrshare__get_connection_info` to confirm.
+
+**Changing any of these settings ends the sign-in**, so sign in again after the reload. Without a saved API key, `/mcp` shows **needs sign-in**. With a saved key, the plugin still shows as connected but uses that key, which may belong to a different account.
 
 To rotate the key later, open the same dialog again and run `/reload-plugins` after saving.
 
@@ -105,7 +109,7 @@ which the server treats as "not provided" (no effect; the one exception is half 
 
 | Setting | Description |
 |---|---|
-| **Profile-Key** (`profile_key`) | Sets the `Profile-Key` header so the whole connection defaults to a specific client profile. When you sign in and pick a client profile as the default, that choice is used instead. For one-off or runtime profile selection, pass `profileRefId` as a tool argument on a profile-scoped call instead; it takes precedence over the default and needs no restart. To go back to the primary profile, uninstall the plugin at every scope `claude plugin list` shows (saved values are deleted only when the last scope goes; the default is `--scope user`), reinstall it at the same scopes, and re-enter the API key if you use one (or sign in again) and any X credentials. A `--scope project` uninstall edits the committed `.claude/settings.json`, so reinstall before committing. A blank field in the dialog, or an empty value sent with `--values-stdin`, keeps the saved value. See the auth model in SKILL.md. |
+| **Profile-Key** (`profile_key`) | Sets the `Profile-Key` header so the whole connection defaults to a specific client profile. When you sign in and pick a client profile as the default, that choice is used instead. For one-off or runtime profile selection, pass `profileRefId` as a tool argument on a profile-scoped call instead; it takes precedence over the default and needs no restart. To go back to the primary profile, uninstall the plugin at every scope `claude plugin list` shows (saved values are deleted only when the last scope goes; the default is `--scope user`), reinstall it at the same scopes, and re-enter the API key if you use one and any X credentials. If you sign in, do that last. A `--scope project` uninstall edits the committed `.claude/settings.json`, so reinstall before committing. A blank field in the dialog, or an empty value sent with `--values-stdin`, keeps the saved value. See the auth model in SKILL.md. |
 | **X Client ID** (`x_client_id`) + **X Client Secret** (`x_client_secret`) | Your X app's OAuth 2.0 pair, required for X/Twitter calls (posting, analytics, messages), even when you sign in, unless you still use the deprecated API Key pair, under the BYO-key mandate (effective March 31, 2026). The Client ID is in the X Developer Console under Apps, your app, Keys & Tokens, OAuth 2.0 keys; X shows the full Client Secret only once, when the app's user authentication is set up. These map to the `X-Twitter-OAuth2-Client-Id` / `X-Twitter-OAuth2-Client-Secret` headers, on every X-targeting request, for all sub-profiles. |
 | **X API Key** (`x_api_key`) + **X API Secret** (`x_api_secret`), deprecated | The older OAuth 1.0a pair (Consumer Key and Consumer Key Secret in the X Developer Console, under Keys & Tokens, OAuth 1.0 Keys), sent as the `X-Twitter-OAuth1-Api-Key` / `X-Twitter-OAuth1-Api-Secret` headers. Only for an X app created before December 1, 2026, for X accounts linked with this pair, until March 31, 2027, when X turns it off. To move to the Client ID pair without your users linking X again, see `/ayrshare:setup` or the README. |
 
@@ -115,4 +119,4 @@ To use X, fill in both values of at least one X pair: no X values → error `419
 
 - A **Business plan** is required for the Profiles / multi-profile tools (`mcp__ayrshare__create_profile`, `mcp__ayrshare__list_profiles`, `mcp__ayrshare__generate_jwt_social_linking_url`). `generate_jwt_social_linking_url` mints a client's social-account linking URL for the target profile (`profileRefId` when signed in, `profileKey` with an API key) and additionally requires a provisioned social-linking domain (Business/Enterprise plans). Deleting profiles is done in the Ayrshare dashboard / REST API, not via an MCP tool.
 - No account yet? Start a 28-day free trial of the Launch plan (see SKILL.md for the attributed signup link). Note the Launch trial does not include Profiles.
-- Every change to the settings takes effect only after `/reload-plugins` or a restart. A sign-in needs no reload. With no sign-in and no API key, the Ayrshare tools are missing and `/mcp` shows **needs sign-in**; there is no 401/403.
+- Every change to the settings takes effect only after `/reload-plugins` or a restart. A sign-in needs no reload, but any change to the settings ends it, so sign in again afterwards. With no sign-in and no API key, the Ayrshare tools are missing and `/mcp` shows **needs sign-in**; there is no 401/403.
