@@ -10,7 +10,7 @@ The engagement tools: read comments on a post, add a new top-level comment, and 
 
 - API base (REST endpoints the tools wrap): `https://api.ayrshare.com/api`
 - Comments are scoped to a post you already published; you need that post's `id` (returned by `mcp__ayrshare__create_post` — see `../post/SKILL.md`).
-- **Profile scoping: `profileKey` argument or `Profile-Key` header.** Pass a comment tool's `profileKey` argument to act as a specific client profile for that call, or set the connection's `Profile-Key` header to default the whole connection to it (the argument wins when both are set); with neither, calls act under the account's primary/Business profile. See `../getting-started/SKILL.md`.
+- **Profile scoping.** To act as a specific client profile for one call, pass `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key. Without one, calls act on the connection's default profile: the one picked at sign-in, else the Profile-Key setting, else the primary profile. See `../getting-started/SKILL.md`.
 
 ## Supported platforms
 
@@ -34,13 +34,13 @@ Field names beyond the core inputs and example payloads are in `references/examp
 
 ## Auth note
 
-These tools authenticate with the account's API key, configured when the MCP server is installed. See `../getting-started/SKILL.md` for installation and the full auth model; don't re-derive it here. Profile scoping is the `profileKey` tool argument or the per-connection `Profile-Key` header (the argument wins when both are set). With neither, calls operate under the account's primary/Business profile.
+These tools use the user's Ayrshare sign-in or API key. See `../getting-started/SKILL.md` for installation and the full auth model; don't re-derive it here. A per-call profile argument wins over the connection's default profile, and a default picked at sign-in wins over the Profile-Key setting.
 
 ## Usage guidance
 
 - **`add_comment` vs `reply_comment`** — pick by target, not by wording. A NEW top-level comment ON A POST is `add_comment` (needs the post `id`). A reply to an EXISTING comment is `reply_comment` (needs that comment's `commentId`). "Reply to the post" usually means a top-level comment → `add_comment`; "reply to that person/commenter" means `reply_comment`. When unsure, call `mcp__ayrshare__get_comments` first to see the comment thread and grab the right `commentId`.
 - **Read before you write.** To respond to a specific comment, `mcp__ayrshare__get_comments` gives you the comment ids and text. Don't guess a `commentId`.
-- **Match the profile to the post.** Comment on a post under the same profile that owns it: pass that profile's `profileKey` argument (or use the matching `Profile-Key` connection). Commenting under the primary/Business profile on a client's post (or vice versa) targets the wrong identity.
+- **Match the profile to the post.** Comment on a post under the same profile that owns it: pass that profile's `profileRefId` (or `profileKey` with an API key), unless it is already the default. Commenting on a client's post as another profile targets the wrong identity.
 - **`mediaUrls` is restricted.** Both accept at most one media URL. `add_comment` supports it on Facebook, LinkedIn, and X (twitter); `reply_comment` supports it on Facebook and LinkedIn only (**not** X).
 - **TikTok Social-Comment-ID replies need `videoId`.** When replying to a TikTok comment by its Social Comment ID (`searchPlatformId`), `reply_comment` also requires `videoId`.
 

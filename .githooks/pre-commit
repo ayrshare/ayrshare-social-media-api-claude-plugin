@@ -1,9 +1,10 @@
 #!/bin/sh
-# Pre-commit guard for this PUBLIC repo. Two independent checks; each warns and
-# continues if its tool is missing locally, and CI enforces both regardless.
-
-root="$(git rev-parse --show-toplevel)"
-status=0
+# Pre-commit guard for this PUBLIC repo. Two checks; each warns and continues if
+# its tool is missing locally, and CI enforces both regardless.
+#
+# Git runs this from the top of the working tree, so the paths are relative. Keep
+# every command literal, with no shell variables: the plugin directory's scan reads
+# this file and refuses commands that are put together at run time.
 
 # 1. Secret scan. A pushed secret is exposed instantly and cannot be un-leaked,
 #    so local detection is the only layer that actually prevents exposure.
@@ -11,12 +12,12 @@ if command -v trufflehog >/dev/null 2>&1; then
   # --trust-local-git-config: without it TruffleHog can read 0 bytes from a hook
   #   context and scan nothing (trufflehog issue #4575). --results includes
   #   "unverified" so a staged private key is blocked too.
-  trufflehog git "file://$root" \
+  trufflehog git file://. \
     --since-commit HEAD --results=verified,unknown,unverified \
     --fail --no-update --trust-local-git-config || {
       echo "X  Secret detected. Commit blocked."
       echo "   Remove the secret AND rotate the key (assume it is already compromised)."
-      status=1
+      exit 1
     }
 else
   echo "!  trufflehog not installed (macOS: brew install trufflehog). Skipping local secret scan; CI will still scan."
@@ -26,9 +27,7 @@ fi
 #    marketplace plugin validator enforces but `claude plugin validate` does not
 #    (each frontmatter description <= 1024 chars and free of '<' or '>').
 if command -v python3 >/dev/null 2>&1; then
-  python3 "$root/scripts/check-skill-descriptions.py" || status=1
+  python3 scripts/check-skill-descriptions.py || exit 1
 else
   echo "!  python3 not found. Skipping SKILL.md description check; CI will still run it."
 fi
-
-exit $status

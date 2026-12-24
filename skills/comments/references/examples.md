@@ -1,6 +1,6 @@
 # Example payloads — Ayrshare MCP comments
 
-Inputs passed to the MCP tools. `id` is the post id returned by `mcp__ayrshare__create_post`. `commentId` is a comment id returned by `mcp__ayrshare__get_comments`. Profile scoping is the optional `profileKey` argument or the connection's `Profile-Key` header (the argument wins when both are set); see `../../getting-started/SKILL.md`.
+Inputs passed to the MCP tools. `id` is the post id returned by `mcp__ayrshare__create_post`. `commentId` is a comment id returned by `mcp__ayrshare__get_comments`. These examples act on the connection's default profile; see `../../getting-started/SKILL.md`.
 
 ## Read the comments on a post
 
@@ -62,4 +62,4 @@ With `searchPlatformId`, `commentId` is a native Social Comment ID and exactly o
 
 ## Acting as a specific client profile
 
-To reply on behalf of a client profile, pass its `profileKey` as a tool argument (it wins over the `Profile-Key` connection header), or set that header; see `../../getting-started/SKILL.md`.
+To reply on behalf of a client profile, pass `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key, as a tool argument (it wins over the default profile); see `../../getting-started/SKILL.md`.

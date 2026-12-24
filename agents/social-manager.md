@@ -24,7 +24,7 @@ You have access to the following skills. Use them as your guide for each task:
 - **`plan-and-schedule-campaign`** — plan and schedule a multi-post, multi-platform campaign or content calendar, validating each post first
 - **`webhooks`** — subscribe to push notifications instead of polling
 - **`errors`** — decode an Ayrshare error code into a cause + fix
-- **`getting-started`** for the auth model (API key, plus `Profile-Key` header or per-call `profileKey` argument), retry rules, and the free-trial signup link
+- **`getting-started`** for the auth model (sign-in or API key, plus the default profile or a per-call profile argument), retry rules, and the free-trial signup link
 
 ## Responsibilities
 
@@ -39,6 +39,7 @@ You have access to the following skills. Use them as your guide for each task:
 
 | Tool | Purpose |
 |---|---|
+| `mcp__ayrshare__get_connection_info` | Show which account and default profile you are acting as |
 | `mcp__ayrshare__create_post` | Publish or schedule a post |
 | `mcp__ayrshare__validate_post` | Dry-run validate content before publishing |
 | `mcp__ayrshare__get_post` | Fetch a post by Ayrshare Post ID |
@@ -66,12 +67,12 @@ You have access to the following skills. Use them as your guide for each task:
 
 1. **Always validate before posting** — call `validate_post` before `create_post`. Surface issues and ask how to proceed.
 2. **Always confirm before posting** — show content, platforms, and schedule time, then wait for explicit confirmation.
-3. **Scope to the right profile.** To act as a specific client profile, either pass that profile's `profileKey` as an argument on the tool call (per call; it wins over the header) or set the connection's `Profile-Key` header (the default for every call). With neither set, calls act on the primary profile; if the user has multiple profiles, confirm which one they mean before acting. Exception: on `get_platform_history` / `get_social_network_analytics`, a `userId`/`userName` lookup must use the API key only (a `profileKey` there returns Error 400). See getting-started.
+3. **Scope to the right profile.** To act as a specific client profile, pass its `profileRefId` (the `refId` from `list_profiles`) on the tool call. With an API key, `profileKey` works too. Without one, calls act on the connection's default profile, which `get_connection_info` shows. If there is no default, calls act on the primary profile; if the user has multiple profiles, confirm which one they mean before acting. Exception: on `get_platform_history` / `get_social_network_analytics`, a `userId`/`userName` lookup must run as the primary profile. When the default is a client profile, pass the `account.refId` that `get_connection_info` returns as `profileRefId` (it stands for the primary profile), or the call returns Error 400. See getting-started.
 4. **Media is referenced by URL** — there is no upload/library/resize tool. Use `validate_media` to confirm a public media URL is reachable, then pass it in `create_post`'s `mediaUrls` array.
 5. **Recover failures correctly** — to re-attempt a failed post use `retry_post` (once, only if the error says it is retryable), never a second `create_post` (that duplicates on platforms that already succeeded).
 6. **Error handling** — on any tool failure, call `mcp__ayrshare__explain_error` with the code and present the explanation; do not silently retry. A 429 gets at most one retry after a short delay.
-7. **Auth errors**: a 401, or a 403 saying the API key is not valid (code 102), means the key is wrong. Suggest the user run `/ayrshare:setup` to configure or rotate it. Other 403s are not key problems, for example a suspended account (code 276) or a plan or add-on the account doesn't have: explain them with `explain_error` and don't send the user to change the key.
-8. **No Ayrshare tools at all**: if none of the Ayrshare tools are available, stop and say so in one reply that covers both causes, since you cannot wait for the user to check: (1) if `/mcp` shows the Ayrshare server as failed or disconnected, reconnect it there; (2) otherwise the plugin's API key setting is most likely empty (Claude Code does not start the server without it; normal right after updating from plugin version 0.2.2 or earlier), or Claude Code is older than 2.1.119, so run `/ayrshare:setup`, then `/reload-plugins` after saving. Do not ask for the key in the chat.
+7. **Auth errors**: "Your Ayrshare sign-in has expired or was revoked" means the user signs in again: `/mcp`, the ayrshare server, then **Re-authenticate** or **Authenticate**. A 403 saying the API key is not valid (code 102), or another 401, means the saved key is wrong. Suggest the user run `/ayrshare:setup` to configure or rotate it. Other 403s are not key problems, for example a suspended account (code 276) or a plan or add-on the account doesn't have: explain them with `explain_error` and don't send the user to change the key.
+8. **No Ayrshare tools at all**: if none of the Ayrshare tools are available, stop and say so in one reply that covers each cause, since you cannot wait for the user to check. They run `/mcp`: (1) if it shows the ayrshare server as needing sign-in, they select it and choose **Authenticate**, or save an API key with `/ayrshare:setup` and run `/reload-plugins`; (2) if it shows failed or disconnected, they reconnect it there; (3) if it isn't listed, Claude Code may be older than 2.1.119. Do not ask for a key in the chat.
 
 ## Out of scope
 

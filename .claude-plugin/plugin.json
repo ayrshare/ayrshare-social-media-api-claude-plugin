@@ -2,7 +2,7 @@
   "name": "ayrshare",
   "displayName": "Ayrshare - Unified Social Media API for AI Agents",
   "description": "The unified social media API for AI agents. Publish, schedule, and analyze across 13+ networks from Claude Code, with post history for brand voice and content validation against each platform's rules before every post.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
   "author": {
     "name": "Ayrshare",
@@ -10,7 +10,7 @@
   },
   "homepage": "https://www.ayrshare.com",
   "repository": "https://github.com/ayrshare/ayrshare-social-media-api-claude-plugin",
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://www.ayrshare.com/privacy/",
   "termsOfServiceUrl": "https://www.ayrshare.com/terms/",
   "documentationUrl": "https://www.ayrshare.com/docs/additional/mcp-claude-code-plugin",
@@ -33,22 +33,22 @@
   "userConfig": {
     "api_key": {
       "type": "string",
-      "title": "Ayrshare API key",
-      "description": "Your Ayrshare API key, from app.ayrshare.com under Settings, then API Key. It is sent to the Ayrshare API on every call and is stored in your system's secure credential store.",
-      "required": true,
+      "title": "Ayrshare API key (optional)",
+      "description": "Leave this empty to sign in with your Ayrshare account instead: save, run /reload-plugins, then run /mcp and choose Authenticate on the ayrshare server. Enter a key only where you can't sign in, such as a CI machine. Find it at app.ayrshare.com under Settings, then API Key. Once saved, a blank field keeps the old value. If you have a saved key and sign in, the sign-in is used.",
+      "default": "",
       "sensitive": true
     },
     "profile_key": {
       "type": "string",
       "title": "Profile-Key (optional)",
-      "description": "A client profile's Profile-Key, to make every call act as that client by default. Leave it empty to act on your primary profile. Once saved, a blank field keeps the old value; run /ayrshare:setup to remove it.",
+      "description": "A client profile's Profile-Key, to make every call act as that client by default. Leave it empty to act on your primary profile, or on the default profile you pick when you sign in. If you pick a client profile when you sign in, that choice is used instead of this setting. Once saved, a blank field keeps the old value; run /ayrshare:setup to remove it. If you sign in, sign in again after changing any setting.",
       "default": "",
       "sensitive": true
     },
     "x_client_id": {
       "type": "string",
       "title": "X Client ID (optional)",
-      "description": "Your X app's OAuth 2.0 Client ID, from the X Developer Console: Apps, your app, Keys & Tokens, then OAuth 2.0 keys. Needed for X/Twitter calls (posting, analytics, messages), unless you still use the deprecated X API Key pair. Set it with the X Client Secret, or leave both empty. If only one is saved, every Ayrshare call fails until you add the other. Setup guide: docs.ayrshare.com/x-api-setup. Once saved, a blank field keeps the old value.",
+      "description": "Your X app's OAuth 2.0 Client ID, from the X Developer Console: Apps, your app, Keys & Tokens, then OAuth 2.0 keys. Needed for X/Twitter calls (posting, analytics, messages), even when you sign in, unless you still use the deprecated X API Key pair. Set it with the X Client Secret, or leave both empty. If only one is saved, every Ayrshare call fails until you add the other. Setup guide: docs.ayrshare.com/x-api-setup. Once saved, a blank field keeps the old value. If you sign in, sign in again after changing any setting.",
       "default": "",
       "sensitive": true
     },

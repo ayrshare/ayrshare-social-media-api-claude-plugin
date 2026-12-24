@@ -5,7 +5,7 @@ The MCP server reaches the Ayrshare API through two history tools:
 - `mcp__ayrshare__get_post_history` (`GET /history`) — posts sent via Ayrshare (Ayrshare Post IDs).
 - `mcp__ayrshare__get_platform_history` (`GET /history/:platform`) — native social posts, including posts not made via Ayrshare (native Social Post IDs).
 
-Both are **profile-scoped**: choose the profile with an optional `profileKey` tool argument or the `Profile-Key` connection header (the argument wins when both are set). With neither, calls act on the account's primary/Business profile.
+Both are **profile-scoped**: choose the profile with an optional tool argument, `profileRefId` (the `refId` from `list_profiles`), or `profileKey` with an API key. Without one, calls act on the connection's default profile: the one picked at sign-in, else the Profile-Key setting, else the primary profile.
 
 ## `mcp__ayrshare__get_post_history`
 
@@ -19,7 +19,7 @@ Returns Ayrshare Post IDs for posts published or scheduled through Ayrshare. All
 | `platforms` | string[] (enum) | no | Filter to a subset of POST platforms (OR logic). |
 | `startDate` | string (ISO 8601) | no | Start of an explicit date window (inclusive). |
 | `endDate` | string (ISO 8601) | no | End of an explicit date window (inclusive). Use with `startDate`. |
-| `lastDays` | integer | no | Filter to posts from the last N days. Default 30; pass `0` for all time. Ignored when both `startDate` and `endDate` are provided. |
+| `lastDays` | integer | no | Filter to posts from the last N days. Default 30, or `0` for all time. Ignored when both `startDate` and `endDate` are provided. |
 | `status` | string (enum) | no | Filter by lifecycle state. One of: `awaiting approval`, `deleted`, `error`, `paused`, `pending`, `processing`, `success`. (`deleted` posts are only returned when this is explicitly set to `deleted`; `processing` means the post is currently being sent.) |
 | `type` | string (enum) | no | Filter by post type: `immediate` (sent right away) or `scheduled` (used `scheduleDate`). |
 | `autoRepostId` | string | no | Filter by auto-repost series ID (assigned when creating an auto-repost). Pass `all` to retrieve all auto-repost series. |
@@ -30,7 +30,7 @@ Returns Ayrshare Post IDs for posts published or scheduled through Ayrshare. All
 Examples:
 
 ```jsonc
-// Last 7 days on LinkedIn, up to 50 posts (profile chosen by the connection's Profile-Key header)
+// Last 7 days on LinkedIn, up to 50 posts (on the connection's default profile)
 { "lastDays": 7, "platforms": ["linkedin"], "limit": 50 }
 ```
 
@@ -46,8 +46,8 @@ Examples:
 
 ```jsonc
 // Onboarding verification — confirm a freshly linked profile.
-// Scope comes from the connection's Profile-Key header, not this payload.
-{}
+// Pass the new profile's refId: creating a profile does not make it the default.
+{ "profileRefId": "<the new profile's refId>" }
 ```
 
 Returns the matching posts (published and scheduled), including each post's Ayrshare `id` — the id you feed to `mcp__ayrshare__get_post_analytics`, `mcp__ayrshare__get_post`, `mcp__ayrshare__update_post`, and `mcp__ayrshare__retry_post`. An empty result is valid (e.g. a newly onboarded profile with no posts).
@@ -64,8 +64,8 @@ Returns **native** social posts for a single platform, **including posts not cre
 | `limit` | integer | no | Max number of posts to return, 1-500 (default 10). Keep at or below 100 for best performance. |
 | `skipAnalytics` | boolean | no | Return only the Social Post ID without full analytics (faster; avoids errors when limit > 100). |
 | `pagePublished` | boolean | no | Facebook only — when true, return only posts published by the Page itself. |
-| `userId` | string | no | Twitter/X only, target user by numeric Twitter ID. Use the API key only; a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
-| `userName` | string | no | Twitter/X only, target user by handle. Use the API key only; a `profileKey` (argument or `Profile-Key` header) returns Error 400. |
+| `userId` | string | no | Twitter/X only, target user by numeric Twitter ID. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400. Use the `account.refId` from `get_connection_info` as `profileRefId`. |
+| `userName` | string | no | Twitter/X only, target user by handle. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400. Use the `account.refId` from `get_connection_info` as `profileRefId`. |
 | `next` | string | no | Pagination cursor returned by a prior call (`meta.pagination.next`). |
 | `since` | string | no | Facebook only — ISO date filtering posts on or after (e.g. `2026-03-17`). |
 | `until` | string | no | Facebook only — ISO date filtering posts on or before (e.g. `2026-03-20`). |
