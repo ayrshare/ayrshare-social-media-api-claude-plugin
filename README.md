@@ -244,7 +244,15 @@ Every plugin setting is optional: `api_key`, `profile_key`, `x_client_id`, `x_cl
 
 ## Cowork, claude.ai and the desktop app
 
-These apps don't show a plugin's settings, so you connect by signing in. In Claude, open **Connectors**. If Ayrshare is listed, connect it. If not, add a custom connector with the URL `https://api.ayrshare.com/mcp`, choose OAuth sign-in, and leave the client ID and secret empty. Then sign in and choose **Approve**, as above. See [Sign in from Claude](https://docs.ayrshare.com/additional/mcp-action-connect#sign-in-from-claude) for each step, including Team and Enterprise organizations.
+These apps don't show a plugin's settings, so you connect by signing in:
+
+1. In Claude, open **Plugins** and select the Ayrshare plugin.
+2. Under **Connectors**, choose **Connect** next to Ayrshare. If it already says **Connected**, you're done.
+3. Sign in to Ayrshare and choose **Approve**.
+
+To check, ask "which Ayrshare account am I connected to?" in a new conversation. The steps are the same whether your Claude shows Cowork as its own option or combines it with chat.
+
+To connect without the plugin, add Ayrshare as a custom connector. See [Sign in from Claude](https://docs.ayrshare.com/additional/mcp-action-connect#sign-in-from-claude) for each step, including Team and Enterprise organizations.
 
 X/Twitter tools don't work there yet. X calls need your X app's keys in request headers, and these apps don't accept those headers for Ayrshare today, so X calls return error `419`. Use Claude Code for X.
 
