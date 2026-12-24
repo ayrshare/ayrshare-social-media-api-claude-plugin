@@ -19,7 +19,7 @@ Returns Ayrshare Post IDs for posts published or scheduled through Ayrshare. All
 | `platforms` | string[] (enum) | no | Filter to a subset of POST platforms (OR logic). |
 | `startDate` | string (ISO 8601) | no | Start of an explicit date window (inclusive). |
 | `endDate` | string (ISO 8601) | no | End of an explicit date window (inclusive). Use with `startDate`. |
-| `lastDays` | integer | no | Filter to posts from the last N days. Default 30; pass `0` for all time. Ignored when both `startDate` and `endDate` are provided. |
+| `lastDays` | integer | no | Filter to posts from the last N days. Default 30, or `0` for all time. Ignored when both `startDate` and `endDate` are provided. |
 | `status` | string (enum) | no | Filter by lifecycle state. One of: `awaiting approval`, `deleted`, `error`, `paused`, `pending`, `processing`, `success`. (`deleted` posts are only returned when this is explicitly set to `deleted`; `processing` means the post is currently being sent.) |
 | `type` | string (enum) | no | Filter by post type: `immediate` (sent right away) or `scheduled` (used `scheduleDate`). |
 | `autoRepostId` | string | no | Filter by auto-repost series ID (assigned when creating an auto-repost). Pass `all` to retrieve all auto-repost series. |
@@ -64,8 +64,8 @@ Returns **native** social posts for a single platform, **including posts not cre
 | `limit` | integer | no | Max number of posts to return, 1-500 (default 10). Keep at or below 100 for best performance. |
 | `skipAnalytics` | boolean | no | Return only the Social Post ID without full analytics (faster; avoids errors when limit > 100). |
 | `pagePublished` | boolean | no | Facebook only — when true, return only posts published by the Page itself. |
-| `userId` | string | no | Twitter/X only, target user by numeric Twitter ID. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400; pass `account.refId` from `get_connection_info` as `profileRefId`. |
-| `userName` | string | no | Twitter/X only, target user by handle. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400; pass `account.refId` from `get_connection_info` as `profileRefId`. |
+| `userId` | string | no | Twitter/X only, target user by numeric Twitter ID. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400. Use the `account.refId` from `get_connection_info` as `profileRefId`. |
+| `userName` | string | no | Twitter/X only, target user by handle. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400. Use the `account.refId` from `get_connection_info` as `profileRefId`. |
 | `next` | string | no | Pagination cursor returned by a prior call (`meta.pagination.next`). |
 | `since` | string | no | Facebook only — ISO date filtering posts on or after (e.g. `2026-03-17`). |
 | `until` | string | no | Facebook only — ISO date filtering posts on or before (e.g. `2026-03-20`). |

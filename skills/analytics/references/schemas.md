@@ -99,8 +99,8 @@ The response shape matches `get_post_analytics` — see "Analytics on a Post by 
 | `daily` | boolean | no | Return daily time-series values instead of aggregated totals (Facebook, Instagram, Snapchat, TikTok, YouTube). **Do not combine with `period60Days`.** |
 | `period60Days` | boolean | no | TikTok only. Returns only 60-day aggregate totals for comments, shares, and views. **Do not combine with `daily`.** |
 | `youtube` | object | no | `{ lifetime: bool }` — when `lifetime` is true, include `lifetimeLikes` (sum of likes across all public channel videos; channels with >1,000 videos return null; cached 24 h). |
-| `userId` | string | no | X/Twitter only. Analytics for a specific user by numeric Twitter ID instead of the linked account. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400; pass `account.refId` from `get_connection_info` as `profileRefId`. |
-| `userName` | string | no | X/Twitter only. Analytics for a specific user by handle instead of the linked account. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400; pass `account.refId` from `get_connection_info` as `profileRefId`. |
+| `userId` | string | no | X/Twitter only. Analytics for a specific user by numeric Twitter ID instead of the linked account. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400. Use the `account.refId` from `get_connection_info` as `profileRefId`. |
+| `userName` | string | no | X/Twitter only. Analytics for a specific user by handle instead of the linked account. Runs as the account itself. If a client profile applies (argument, sign-in default or saved Profile-Key), it returns Error 400. Use the `account.refId` from `get_connection_info` as `profileRefId`. |
 
 Example call:
 

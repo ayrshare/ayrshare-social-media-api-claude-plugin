@@ -36,7 +36,7 @@ This applies to the auto-response tools too: they take no `platform`, but still 
 
 ## Usage guidance
 
-- **Pick the platform first.** `get_messages` and `send_message` are `:/platform` calls; pass exactly one of `facebook`, `instagram`, `twitter`. There is no "all platforms" mode — to scan three networks, make three calls.
+- **Pick the platform first.** `get_messages` and `send_message` are `:/platform` calls, so give exactly one of `facebook`, `instagram`, `twitter`. There is no "all platforms" mode — to scan three networks, make three calls.
 - **Read before you reply.** Call `get_messages` to pull conversations/messages, find the right conversation, then reply with `send_message`. Use `conversationsOnly: true` for a lightweight list of threads (no message bodies) when you just need to pick a conversation; drop it (or pass a `conversationId`) to read the messages within one thread.
 - **`send_message` needs two things: content AND a target.**
   - **Content:** supply `message` (text), `mediaUrls` (an array of URLs), or both. At least one is required — an empty message with no media is rejected. **On Twitter/X, `message` text is required even when you send `mediaUrls`** — a media-only DM is rejected on X (FB/IG accept media-only). `mediaUrls` count also differs: **Facebook and Instagram accept multiple URLs; X/Twitter accepts only one** — sending more than one to X errors.
