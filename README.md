@@ -124,7 +124,7 @@ Claude Code uses either this plugin's connection or the Ayrshare connector you a
 - **In a terminal**, it uses the plugin.
 - **In VS Code, `claude -p` and Agent SDK sessions**, it uses the connector. The connector doesn't send the settings you saved in the plugin, so X/Twitter calls return error `419` even with your X keys filled in.
 
-To use the plugin everywhere in Claude Code, add this to `~/.claude/settings.json` and start a new session. Your other connectors stay on:
+To use the plugin in those sessions too, add this to `~/.claude/settings.json` and start a new session. Your other connectors stay on:
 
 ```json
 {
