@@ -117,6 +117,23 @@ If the command doesn't open the settings, run `/plugin`, open the **Installed** 
 
 The command needs the plugin's full id. It is `ayrshare@ayrshare` when you installed from this repository's marketplace, as above, and `ayrshare@synced` when you added Ayrshare from Claude's plugin directory on claude.ai (which needs Claude Code 2.1.273 or later). `claude plugin list` shows which one you have.
 
+#### If you also have the Ayrshare connector in Claude
+
+Claude Code uses either this plugin's connection or the Ayrshare connector you added in Claude, never both:
+
+- **In a terminal**, it uses the plugin.
+- **In VS Code, `claude -p` and Agent SDK sessions**, it uses the connector. The connector doesn't send the settings you saved in the plugin, so X/Twitter calls return error `419` even with your X keys filled in.
+
+To use the plugin everywhere in Claude Code, add this to `~/.claude/settings.json` and start a new session. Your other connectors stay on:
+
+```json
+{
+  "deniedMcpServers": [{ "serverName": "claude.ai Ayrshare" }]
+}
+```
+
+If you gave the connector another name, use that name after `claude.ai `. If you don't use the connector in Claude at all, you can disconnect it there instead.
+
 ### Updating
 
 Installed from this repository's marketplace (`ayrshare@ayrshare`): run `claude plugin marketplace update ayrshare`, then `claude plugin update ayrshare@ayrshare`, and restart Claude Code. Added from Claude's plugin directory (`ayrshare@synced`): Claude Code picks up the new version the next time it starts.
